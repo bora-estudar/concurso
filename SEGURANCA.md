@@ -78,10 +78,12 @@ Para usar, na pasta do projeto:
 A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
 
 1. Na organização: permissão básica "No permission"; em "Authentication security", "Require two-factor authentication" desmarcada (só a conta dona precisa ter duas etapas, ligadas na própria conta); chaves clássicas bloqueadas; chaves restritas com aprovação do dono; em "Member privileges", tudo desmarcado em "Repository creation".
-2. `concurso-dados`, **privado**: enviar o ramo `main` de `dados/`, com as respostas já dadas na versão local, e desligar o Actions. Antes, na versão local, espere aparecer "Salvo" e **pare de responder nela**: o que for respondido ali depois deste commit não chega ao site. A pasta em `progresso/` precisa ter o nome da sua conta no GitHub. Na pasta do projeto:
+2. `concurso-dados`, **privado**: enviar só as questões, no ramo `main` de `dados/`, e desligar o Actions. As respostas da versão local são testes e ficam neste computador; o site começa do zero. Na pasta do projeto, confira o que vai:
 
-       git -C dados add progresso &&
-       git -C dados commit -m "Respostas da versão local" &&
+       git -C dados log -m --format= --name-only main | sort -u
+
+   É a lista de todos os arquivos do histórico: só podem aparecer `.gitattributes`, `.gitignore` e nomes em `questoes/`. Se houver algo em `progresso/`, não envie. Se estiver tudo certo:
+
        git -C dados push https://github.com/bora-estudar/concurso-dados.git main
 
    Não use `--mirror` nem `--all`: iriam junto referências internas de outros programas.
