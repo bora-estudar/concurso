@@ -152,6 +152,9 @@ function medir(onde) {
     return !f.closest('table') && [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > cabe);
   });
   marcarTodos('.tabela, .desenho, .formula.bloco, .formula.larga', 'rola', (c) => c.scrollWidth > c.clientWidth + 1);
+  marcarTodos('.tabela', 'alta', (c) => c.scrollHeight > c.clientHeight + 1);
+  // Primeira coluna que tomaria quase metade da largura não fica fixa: sobraria pouco para o resto.
+  marcarTodos('.tabela', 'fixa', (c) => c.querySelector('tr > *')?.offsetWidth <= c.clientWidth * .45);
 }
 const larguras = new ResizeObserver((caixas) => requestAnimationFrame(() => caixas.forEach((c) => medir(c.target))));
 document.fonts.addEventListener('loadingdone', () => medir(tela)); // as fontes das fórmulas chegam depois e mudam as larguras
