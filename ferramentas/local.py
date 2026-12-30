@@ -17,6 +17,12 @@ def sha(conteudo):
 
 
 class Pedido(SimpleHTTPRequestHandler):
+    # Fixos: no Windows o registro pode dar outro tipo a .js, e o navegador recusaria a página.
+    extensions_map = {
+        ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+        ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".csv": "text/csv",
+    }
+
     def __init__(self, *a, **k):
         super().__init__(*a, directory=str(RAIZ / "docs"), **k)
 
