@@ -215,6 +215,72 @@ test('impressão: ignora formatação e pontuação, mas não sinais matemático
   for (const [a, b] of [['5 - 3x', '5 + 3x'], ['x < 3 e y > 2', 'x 2'], ['x < 3 e y >', 'x'], ['x = 3', 'x ≠ 3'], ['1,5', '15'], ['2(x+1)', '2x+1'], ['p → q', 'p ↔ q']]) assert.ok(!igual(a, b), `${a} ≠ ${b}`);
 });
 
+// Resumo das partes: texto como está, o resto entre chaves.
+const ver = (t) => N.partes(t).map((p) => ({ texto: p.texto, abre: `{${p.marca}}`, fecha: '{/}', formula: `{${p.bloco ? 'bloco' : 'linha'}:${p.tex}}`,
+  figura: `{figura:${p.nome}:${p.descricao}}`, tabela: `{tabela${p.cabecalho ? '+' : ''}:${JSON.stringify(p.linhas)}}` })[p.tipo]).join('');
+
+test('texto: marcas, fórmulas e figuras; o resto continua texto', () => {
+  for (const [t, esperado] of [
+    ['a <b>b</b> <script>x</script> <b onclick=1>', 'a {b}b{/} <script>x</script> <b onclick=1>'],
+    ['</b>a<b>b</i>', '</b>a{b}b</i>'],
+    [String.raw`média \(\bar{x}\) e \(a<b>c\)`, String.raw`média {linha:\bar{x}} e {linha:a<b>c}`],
+    [String.raw`veja` + '\n\n' + String.raw`\[\begin{matrix}1\\[2pt]\\(2)\end{matrix}\]` + '\n\nfim', String.raw`veja{bloco:\begin{matrix}1\\[2pt]\\(2)\end{matrix}}fim`],
+    [String.raw`\(sem fim e \(x\)`, String.raw`\(sem fim e {linha:x}`],
+    [String.raw`<code>re.split("\(")</code> \(x\) <pre>a[[1]] [[figura:x]] \(y\)</pre>`, String.raw`{code}re.split("\("){/} {linha:x} {pre}a[[1]] [[figura:x]] \(y\){/}`],
+    ['antes\n\n[[figura:box-plot-1|Três caixas; a do meio é maior.]]\n\ndepois', 'antes{figura:box-plot-1:Três caixas; a do meio é maior.}depois'],
+    ['histograma\n[[figura:h1]]', 'histograma{figura:h1:}'],
+    ['a [[figura:x]] b', 'a {figura:x:} b'],
+  ]) assert.equal(ver(t), esperado);
+  for (const nome of ['../x', 'a/b', 'A', 'x.webp', '', '-x', 'x y', '%2e', 'https://mau.example/x']) assert.equal(ver(`[[figura:${nome}]]`), `[[figura:${nome}]]`);
+  assert.equal(N.partes('<b>'.repeat(20)).filter((p) => p.tipo === 'abre').length, 8);
+});
+
+test('texto: tabela com e sem cabeçalho, com | em fórmula, código e escape', () => {
+  assert.equal(ver('Veja:\n<tabela>\nX | \\(P(A|B)\\)\n--- | ---\n1 | <sub>a</sub>\n2\n</tabela>\nfim'), 'Veja:{tabela+:[["X","\\\\(P(A|B)\\\\)"],["1","<sub>a</sub>"],["2",""]]}fim');
+  assert.equal(ver('<tabela>| a | b |\n| | c |</tabela>'), '{tabela:[["a","b"],["","c"]]}');
+  assert.equal(ver('<tabela><code>a||b</code> | c \\| d\n- | -</tabela>'), '{tabela:[["<code>a||b</code>","c | d"],["-","-"]]}');
+  assert.equal(ver('<tabela></tabela>'), '{tabela:[]}');
+});
+
+test('texto malicioso e enorme não trava a leitura', () => {
+  const t0 = performance.now();
+  for (const p of ['\\(', '\\[', '<tabela>', '[[figura:', '[[figura:a|', '<b>', '</pre>', '\n', '\\', '<tabela>|', '[[figura:x]]\n']) N.partes(p.repeat(100_000));
+  assert.ok(performance.now() - t0 < 5000);
+});
+
+test('validação: figura mal escrita recusa a questão; o resto vira aviso', () => {
+  const com = (enunciado) => questao(1, { enunciado });
+  for (const ruim of ['[[figura:../x]]', '[[figura:X.PNG]]', '<tabela>a | [[figura:a b]]</tabela>']) assert.match(N.validar(com(ruim), edital).join(), /figura mal escrita/);
+  assert.match(N.validar(questao(1, { alternativas: { A: '[[figura:/etc]]', B: 'x' } }), edital).join(), /figura mal escrita/);
+  for (const boa of ['[[figura:x]]', '<code>[[figura:../x]]</code>', 'lista [[1, 2]]']) assert.deepEqual(N.validar(com(boa), edital), []);
+  assert.deepEqual(N.avisos(com('\\(x\\) [[figura:x|um gráfico]] <code>\\(</code>')), []);
+  assert.deepEqual(N.avisos(com('\\(x <tabela> [[figura:x]]')), ['há uma fórmula sem começo ou sem fim', 'há uma tabela sem começo ou sem fim', 'a figura "x" está sem descrição']);
+});
+
+test('impressão: fórmulas, figuras e tabelas', () => {
+  const igual = (a, b) => N.impressao(questao(1, { enunciado: a })) === N.impressao(questao(1, { enunciado: b }));
+  for (const [a, b] of [
+    [String.raw`\(\bar x\)`, String.raw`\( \bar{x} \)`], [String.raw`\(\dfrac{1}{n}\,x_{1}\)`, String.raw`\[\frac1n x_1\]`], [String.raw`\left( a^{2} \right)`, String.raw`\left( a^2 \right)`],
+    [String.raw`seja \(X\) normal`, 'seja X normal'], ['[[figura:g1|um gráfico]]', '[[figura:g1]]'], ['<tabela>a | b\n--- | ---\n1 | 2</tabela>', '<tabela>| a | b |\n| 1 | 2 |</tabela>'],
+  ]) assert.ok(igual(a, b), `${a} = ${b}`);
+  for (const [a, b] of [
+    [String.raw`\(\frac{1}{23}\)`, String.raw`\(\frac{12}{3}\)`], [String.raw`\(\bar{x}\)`, String.raw`\(\hat{x}\)`], [String.raw`\(\sigma_x\)`, String.raw`\(\Sigma_x\)`],
+    [String.raw`\(x_1\)`, String.raw`\(x^1\)`], ['[[figura:g1]]', '[[figura:g2]]'], ['veja [[figura:g1]]', 'veja'], ['<tabela>a | b</tabela>', '<tabela>ab</tabela>'],
+  ]) assert.ok(!igual(a, b), `${a} ≠ ${b}`);
+});
+
+test('figura: mede o WebP e recusa outro tipo, animação, peso e lado grandes', () => {
+  const b = (tipo, ...resto) => { const x = new Uint8Array(40); x.set(new TextEncoder().encode('RIFF\x20\0\0\0WEBP' + tipo)); x.set(resto, 20); return x; };
+  assert.deepEqual(N.medirFigura(b('VP8L', 0x2f, 0x2b, 0xc1, 0x31, 0)), { largura: 300, altura: 200 });
+  assert.deepEqual(N.medirFigura(b('VP8X', 0, 0, 0, 0, 0x2b, 1, 0, 0xc7, 0, 0)), { largura: 300, altura: 200 });
+  assert.deepEqual(N.medirFigura(b('VP8 ', 0, 0, 0, 0x9d, 1, 0x2a, 0x2c, 1, 0xc8, 0)), { largura: 300, altura: 200 });
+  assert.throws(() => N.medirFigura(b('VP8X', 2, 0, 0, 0, 9, 0, 0, 9, 0, 0)), /animada/);
+  assert.throws(() => N.medirFigura(b('VP8L', 0x2f, 255, 255, 255, 15)), /16384 × 16384/);
+  assert.throws(() => N.medirFigura(b('VP8L', 0x2f, 0x2b, 0xc1, 0x31, 0).subarray(0, 39)), /incompleto/);
+  assert.throws(() => N.medirFigura(new Uint8Array(100_001)), /teto/);
+  for (const ruim of [new Uint8Array(0), new Uint8Array(40), new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>')]) assert.throws(() => N.medirFigura(ruim), /não é uma imagem WebP/);
+});
+
 test('o modelo de planilha é importável', () => {
   const t = readFileSync(new URL('../docs/modelo.csv', import.meta.url), 'utf8');
   const { boas, recusadas } = N.importarCSV(t, edital, [], 'ana');

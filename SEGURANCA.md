@@ -24,7 +24,7 @@ Se um dia o Tailscale for necessário: a política inicial libera tudo entre tod
 |---|---|---|
 | Amigo usando o site | questões e respostas do grupo | o navegador isola a página do aparelho; a chave só vale para um repositório |
 | Celular ou conta de um amigo invadidos | ler, alterar ou apagar questões e respostas de todos, até a chave ser cancelada | não há caminho para os computadores dos outros; o histórico e a cópia semanal permitem restaurar |
-| Questão maliciosa | aparecer como texto estranho | o texto nunca vira HTML; formato conferido; a política da página proíbe script de fora e conexões que não sejam ao GitHub |
+| Questão maliciosa | aparecer como texto estranho | o texto nunca vira HTML; formato conferido; a política da página proíbe script de fora e conexões que não sejam ao GitHub; fórmula não cria link nem carrega nada; figura só entra se for WebP parado, de até 100 KB, e SVG não é aceito porque pode conter código |
 | Código malicioso aprovado por engano | as chaves do site, portanto só o repositório de dados | o código roda no navegador, não no sistema |
 | Agente de IA isolado | a pasta do código | ver abaixo |
 
@@ -54,7 +54,14 @@ Aparece cada commit, do mais antigo ao mais novo: identidade, mensagem inteira e
 
     git push origin FETCH_HEAD:refs/heads/main
 
-Vai exatamente o que foi lido, mesmo que o agente mude algo nesse meio-tempo. `--text` mostra arquivos marcados como binários, e `LESS=FX` com `--no-color` impede que códigos de cor escondam texto.
+Vai exatamente o que foi lido, mesmo que o agente mude algo nesse meio-tempo. As fórmulas usam o KaTeX, uma biblioteca pronta em `docs/katex/`, que não dá para revisar lendo. Quando um commit mexer nela, confira se é igual à publicada pelos autores; só pode aparecer a linha `LICENSE.md`:
+
+    d=$(mktemp -d) &&
+    curl -s https://registry.npmjs.org/katex/-/katex-0.19.6.tgz | tar xz -C "$d" &&
+    git archive FETCH_HEAD docs/katex | tar x -C "$d" &&
+    diff -r "$d/docs/katex" "$d/package/dist" | grep -v "^Only in $d/package"
+
+`--text` mostra arquivos marcados como binários, e `LESS=FX` com `--no-color` impede que códigos de cor escondam texto.
 
 O `srt` ainda é uma prévia e declara precisar do Node.js 22.12 ou mais novo (versão 0.0.84). Sessões abertas por outros programas, como o T3 Code, **não** passam por ele: use o comando abaixo no terminal. Para classificar ou revisar questões com IA, use uma tarefa separada, sem ferramentas, que receba o texto e devolva o resultado.
 
@@ -82,7 +89,7 @@ A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: c
 
        git -C dados log -m --format= --name-only main | sort -u
 
-   É a lista de todos os arquivos do histórico: só podem aparecer `.gitattributes`, `.gitignore` e nomes em `questoes/`. Se houver algo em `progresso/`, não envie. Se estiver tudo certo:
+   É a lista de todos os arquivos do histórico: só podem aparecer `.gitattributes`, `.gitignore` e nomes em `questoes/` e `figuras/`. Se houver algo em `progresso/`, não envie. Se estiver tudo certo:
 
        git -C dados push https://github.com/bora-estudar/concurso-dados.git main
 

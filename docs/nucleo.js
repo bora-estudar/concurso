@@ -181,7 +181,7 @@ export function fila(lista, estado, u, modo = 'recomendadas', agora = Date.now()
   return [...vencidas, ...novas].map((i) => i.q);
 }
 
-// ---------- Questões: formato, duplicatas e importação ----------
+// ---------- Questões: formato ----------
 
 const TEXTOS = ['banca', 'prova', 'fonte', 'texto_apoio', 'enunciado', 'comentario', 'incluida_por', 'assunto_original'];
 
@@ -200,19 +200,144 @@ export function validar(q, edital) {
     erros.push('precisa de 2 a 5 alternativas preenchidas');
   }
   if (q.gabarito !== null && !alts.some(([k]) => k === q.gabarito)) erros.push('gabarito não é uma das alternativas');
+  if (textosDe(q).some((t) => soltos(t).some((s) => s.includes('[[figura:')))) erros.push('figura mal escrita; o formato é [[figura:nome|descrição]], com letras minúsculas, algarismos e hífens no nome');
   return erros;
 }
 
 export const normalizar = (s) => String(s ?? '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 
-// Marcas de formatação aceitas nas questões; qualquer outra coisa entre < e > é texto.
-export const MARCAS = 'b|i|u|sub|sup|code|pre';
+// ---------- Texto das questões: marcas, fórmulas, figuras e tabelas ----------
+
+// Fora destas formas, tudo é texto. Dentro de <pre> e <code> só valem as marcas: ali, \( pode ser parte do código.
+// Cada busca para no começo da seguinte ou num limite: um texto malicioso não trava a página.
+const MARCA = String.raw`<(?<fim>/?)(?<marca>b|i|u|sub|sup|code|pre)>`;
+const EM_CODIGO = new RegExp(MARCA, 'g');
+const EM_TEXTO = new RegExp([MARCA,
+  String.raw`\\\((?<linha>(?:[^\\]|\\[^()]){1,4000})\\\)`,
+  String.raw`\\\[(?<bloco>(?:[^\\]|\\[^\[\]]){1,4000})\\\]`,
+  String.raw`\[\[figura:(?<nome>[a-z0-9][a-z0-9-]{0,79})(?:\|(?<descricao>[^[\]\n]{0,1000}))?\]\]`,
+  String.raw`<tabela>(?<tabela>(?:(?!<tabela>)[^]){0,20000}?)</tabela>`].join('|'), 'g');
+
+// Devolve a sequência de partes: {tipo: 'texto' | 'abre' | 'fecha' | 'formula' | 'figura' | 'tabela', …}. Cada 'abre' de
+// marca tem no máximo um 'fecha', na ordem certa, e há até 8 marcas uma dentro da outra.
+export function partes(texto) {
+  const lista = [], abertas = [];
+  let i = 0;
+  const solto = (t) => { if (t) lista.push({ tipo: 'texto', texto: t }); };
+  while (i < texto.length) {
+    const busca = abertas.some((m) => m === 'pre' || m === 'code') ? EM_CODIGO : EM_TEXTO;
+    busca.lastIndex = i;
+    const m = busca.exec(texto);
+    if (!m) break;
+    solto(texto.slice(i, m.index));
+    i = busca.lastIndex;
+    const g = m.groups;
+    if (g.marca && !g.fim && abertas.length < 8) { abertas.push(g.marca); lista.push({ tipo: 'abre', marca: g.marca }); }
+    else if (g.marca && g.fim && abertas.at(-1) === g.marca) { abertas.pop(); lista.push({ tipo: 'fecha' }); }
+    else if (g.marca) solto(m[0]);
+    else if (g.nome) lista.push({ tipo: 'figura', bloco: true, nome: g.nome, descricao: (g.descricao ?? '').trim() });
+    else if (g.tabela !== undefined) lista.push({ tipo: 'tabela', bloco: true, ...lerTabela(g.tabela) });
+    else lista.push({ tipo: 'formula', bloco: g.bloco !== undefined, tex: g.bloco ?? g.linha, fonte: m[0] });
+  }
+  solto(texto.slice(i));
+  // O que ocupa a própria linha já tem margem: as quebras de linha em volta sobrariam.
+  lista.forEach((p, n) => {
+    if (p.tipo !== 'texto') return;
+    const depois = p.texto.trimStart(), antes = p.texto.trimEnd();
+    if (lista[n - 1]?.bloco && p.texto.slice(0, p.texto.length - depois.length).includes('\n')) p.texto = depois;
+    if (lista[n + 1]?.bloco && p.texto.slice(antes.length).includes('\n')) p.texto = p.texto.trimEnd();
+  });
+  return lista;
+}
+
+// Uma linha por fileira, colunas separadas por |. Se a segunda linha for só ---, a primeira é o cabeçalho.
+function lerTabela(t) {
+  const linhas = t.split('\n').map((l) => l.trim()).filter(Boolean);
+  const cabecalho = linhas.length > 1 && /^[|:\s-]*$/.test(linhas[1]) && linhas[1].includes('---');
+  if (cabecalho) linhas.splice(1, 1);
+  const celulas = linhas.map((l) => {
+    const c = [''];
+    // O | dentro de fórmula ou código não separa colunas; fora deles, \| é um | comum.
+    for (const [p] of l.matchAll(/\\\((?:[^\\]|\\[^()])*\\\)|<code>[^<]*<\/code>|\\\||[^]/g)) {
+      if (p === '|') c.push(''); else c[c.length - 1] += p === '\\|' ? '|' : p;
+    }
+    if (c.length > 2 && !c[0] && !c.at(-1)) { c.pop(); c.shift(); } // | a | b |
+    return c.map((x) => x.trim());
+  });
+  const colunas = Math.max(0, ...celulas.map((c) => c.length));
+  return { cabecalho, linhas: celulas.map((c) => [...c, ...Array(colunas - c.length).fill('')]) };
+}
+
+const textosDe = (q) => [q.texto_apoio, q.enunciado, ...Object.values(q.alternativas ?? {}), q.comentario].filter((t) => typeof t === 'string');
+const todas = (t) => partes(t).flatMap((p) => (p.tipo === 'tabela' ? p.linhas.flat().flatMap(todas) : [p]));
+export const partesDe = (q) => textosDe(q).flatMap(todas);
+// Os trechos que ficaram como texto, sem os que estão em <pre> ou <code>.
+function soltos(t) {
+  const abertas = [], fora = [];
+  for (const p of todas(t)) {
+    if (p.tipo === 'abre') abertas.push(p.marca);
+    else if (p.tipo === 'fecha') abertas.pop();
+    else if (p.tipo === 'texto' && !abertas.some((m) => m === 'pre' || m === 'code')) fora.push(p.texto);
+  }
+  return fora;
+}
+
+// O que não impede a questão de entrar, mas quem a escreve deve conferir.
+export function avisos(q) {
+  const lista = [], resto = textosDe(q).flatMap(soltos);
+  if (resto.some((t) => /\\[()[\]]/.test(t))) lista.push('há uma fórmula sem começo ou sem fim');
+  if (resto.some((t) => /<\/?tabela>/.test(t))) lista.push('há uma tabela sem começo ou sem fim');
+  for (const p of partesDe(q)) if (p.tipo === 'figura' && !p.descricao) lista.push(`a figura "${p.nome}" está sem descrição`);
+  return lista;
+}
+
+// ---------- Figuras ----------
+
+export const TETO_FIGURA = 100_000; // bytes
+const LADO = 4000; // poucos bytes podem esconder uma imagem que esgota a memória do celular
+export const caminhoDaFigura = (nome) => `figuras/${nome}.webp`;
+
+// Lê o tamanho em pixels do começo do arquivo WebP. Lança o motivo se não for uma imagem parada e de tamanho razoável.
+export function medirFigura(b) {
+  const letras = (i) => String.fromCharCode(...b.subarray(i, i + 4)), dois = (i) => b[i] | b[i + 1] << 8;
+  if (b.length > TETO_FIGURA) throw new Error(`o arquivo tem ${Math.ceil(b.length / 1000)} KB e o teto é ${TETO_FIGURA / 1000} KB`);
+  if (b.length < 30 || letras(0) !== 'RIFF' || letras(8) !== 'WEBP') throw new Error('o arquivo não é uma imagem WebP');
+  // O navegador mostraria um arquivo cortado pela metade sem acusar erro.
+  if ((dois(4) | b[6] << 16) + 8 > b.length) throw new Error('o arquivo está incompleto');
+  const tipo = letras(12);
+  const [largura, altura] = tipo === 'VP8 ' ? [dois(26) & 0x3fff, dois(28) & 0x3fff]
+    : tipo === 'VP8L' ? [(dois(21) & 0x3fff) + 1, ((dois(22) >> 6 | b[24] << 10) & 0x3fff) + 1]
+    : tipo === 'VP8X' ? [(dois(24) | b[26] << 16) + 1, (dois(27) | b[29] << 16) + 1] : [0, 0];
+  if (!largura || !altura) throw new Error('o arquivo não é uma imagem WebP');
+  if (tipo === 'VP8X' && b[20] & 2) throw new Error('figura animada não é aceita');
+  if (largura > LADO || altura > LADO) throw new Error(`a figura tem ${largura} × ${altura} pixels e o máximo é ${LADO} de cada lado`);
+  return { largura, altura };
+}
+
+// ---------- Duplicatas e importação ----------
 
 // Duas questões com o mesmo conteúdo têm a mesma impressão, ainda que mudem acentos, espaços, pontuação ou formatação.
 // Ficam os sinais matemáticos (\u0338 é o corte de ≠) e o ponto ou a vírgula entre algarismos.
-const essencia = (s) => String(s ?? '').replace(new RegExp(`</?(?:${MARCAS})>`, 'g'), '').normalize('NFKD')
+const essenciaTexto = (s) => s.normalize('NFKD')
   .replace(/\p{Pd}|\u2212/gu, '-')
   .replace(/(\d[.,](?=\d))|[^\p{L}\p{N}\p{Sm}\u0338\-*/^%!()]/gu, '$1').toLowerCase();
+// Nas fórmulas, contam comandos, maiúsculas e agrupamento, mas não espaços, tamanho nem chaves dispensáveis. Figura vale pelo nome.
+const essenciaFormula = (tex) => (/[\\{}^_]/.test(tex) ? tex
+  .replace(/\\(?:(?:left|right|limits|displaystyle|quad)(?![a-zA-Z])|[,;:! ])|~/g, ' ').replace(/\\[dt]frac(?![a-zA-Z])/g, '\\frac')
+  .replace(/\{\s*(\\[a-zA-Z]+|[^\\{}\s])\s*\}/g, ' $1 ')
+  .match(/\\[a-zA-Z]+|\\.|\S/g)?.join(' ') ?? '' : essenciaTexto(tex));
+function essencia(s) {
+  let saida = '', corrido = '';
+  const fecha = () => { saida += essenciaTexto(corrido); corrido = ''; };
+  for (const p of partes(String(s ?? ''))) {
+    if (p.tipo === 'texto') corrido += p.texto;
+    else if (p.tipo === 'formula') { fecha(); saida += essenciaFormula(p.tex); }
+    else if (p.tipo === 'figura') { fecha(); saida += `[${p.nome}]`; }
+    else if (p.tipo === 'tabela') { fecha(); saida += p.linhas.map((l) => l.map(essencia).join('|')).join('|'); }
+  }
+  fecha();
+  return saida;
+}
 export const impressao = (q) =>
   [essencia(q.texto_apoio), essencia(q.enunciado), ...Object.values(q.alternativas ?? {}).map(essencia).sort()].join('\n');
 

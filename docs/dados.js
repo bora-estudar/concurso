@@ -1,13 +1,14 @@
 // Leitura e gravação do repositório privado de dados pela API do GitHub.
 // Em localhost a mesma API é imitada por ferramentas/local.py sobre a pasta dados/.
 
-import { carimbo, instante } from './nucleo.js';
+import { TETO_FIGURA, caminhoDaFigura, carimbo, instante, medirFigura } from './nucleo.js';
 
 export const REPO = 'bora-estudar/concurso-dados';
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? '/api' : 'https://api.github.com';
 
 let arvore = new Map(); // caminho -> sha
+let pesos = new Map(); // caminho -> bytes
 
 // status 0: sem conexão. semAcesso: a chave é válida, mas não alcança o repositório.
 export class ErroAPI extends Error {
@@ -41,7 +42,7 @@ async function pedir(caminho, { metodo = 'GET', corpo, cru } = {}) {
     const limite = r.headers.get('x-ratelimit-remaining') === '0' || r.headers.has('retry-after'); // o GitHub usa 403 também para isto
     throw new ErroAPI(limite ? 429 : r.status, metodo !== 'GET');
   }
-  return cru ? r.text() : r.json();
+  return cru ? r.blob() : r.json();
 }
 
 export const usuario = async () => (await pedir('/user')).login;
@@ -49,20 +50,39 @@ export const usuario = async () => (await pedir('/user')).login;
 async function lerArvore() {
   const r = await pedir(`/repos/${REPO}/git/trees/main?recursive=1`);
   if (r.truncated) throw new Error('O repositório de dados ficou grande demais para uma leitura só.');
-  arvore = new Map(r.tree.filter((x) => x.type === 'blob').map((x) => [x.path, x.sha]));
+  const arquivos = r.tree.filter((x) => x.type === 'blob');
+  arvore = new Map(arquivos.map((x) => [x.path, x.sha]));
+  pesos = new Map(arquivos.map((x) => [x.path, x.size]));
 }
 
 // O sha identifica o conteúdo: o que já foi baixado nunca precisa ser baixado de novo.
 const chaveDe = (sha) => new URL('/conteudo/' + sha, location.origin).href;
 
-async function conteudo(sha) {
-  if (!sha) return '';
+const conteudo = async (sha) => (sha ? (await baixar(sha)).text() : '');
+
+async function baixar(sha) {
   const cofre = await caches.open('conteudo');
   const guardado = await cofre.match(chaveDe(sha));
-  if (guardado) return guardado.text();
-  const texto = await pedir(`/repos/${REPO}/git/blobs/${sha}`, { cru: true });
-  await cofre.put(chaveDe(sha), new Response(texto));
-  return texto;
+  if (guardado) return guardado.blob();
+  const corpo = await pedir(`/repos/${REPO}/git/blobs/${sha}`, { cru: true });
+  await cofre.put(chaveDe(sha), new Response(corpo));
+  return corpo;
+}
+
+// Por que a figura não pode ser mostrada, pelo que a última leitura já disse; '' se parece boa.
+export function problemaDaFigura(nome) {
+  const caminho = caminhoDaFigura(nome), peso = pesos.get(caminho);
+  return !arvore.has(caminho) ? 'o arquivo não está no repositório'
+    : peso > TETO_FIGURA ? `o arquivo tem ${Math.ceil(peso / 1000)} KB e o teto é ${TETO_FIGURA / 1000} KB` : '';
+}
+
+// Devolve {imagem, largura, altura} ou lança o motivo. `denovo`: relê a lista de arquivos, porque a figura pode ter chegado depois.
+export async function figura(nome, denovo) {
+  if (denovo && problemaDaFigura(nome)) await lerArvore();
+  const problema = problemaDaFigura(nome);
+  if (problema) throw new Error(problema);
+  const bytes = new Uint8Array(await (await baixar(arvore.get(caminhoDaFigura(nome)))).arrayBuffer());
+  return { ...medirFigura(bytes), imagem: new Blob([bytes], { type: 'image/webp' }) };
 }
 
 const RESPOSTAS = /^progresso\/([A-Za-z0-9-]+)\/\d{4}-\d\d\.jsonl$/;

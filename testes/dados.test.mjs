@@ -17,7 +17,7 @@ globalThis.caches = { open: async () => {
   };
 } };
 globalThis.fetch = async (url, { method, body }) => {
-  if (url.includes('/git/trees/')) return Response.json({ tree: [...arquivos].map(([path, t]) => ({ path, type: 'blob', sha: shaDe(t) })) });
+  if (url.includes('/git/trees/')) return Response.json({ tree: [...arquivos].map(([path, t]) => ({ path, type: 'blob', sha: shaDe(t), size: t.length })) });
   if (method !== 'PUT') return new Response([...arquivos.values()].find((t) => shaDe(t) === url.split('/').pop()));
   const caminho = url.split('/contents/')[1], { content, sha } = JSON.parse(body);
   if (falhar(caminho)) throw new TypeError('sem rede');
@@ -121,4 +121,45 @@ test('zerar sem rede não apaga nada; a falha no meio já zera, e repetir termin
   falhar = () => false;
   assert.equal(await d.zerar('ana'), true);
   assert.doesNotMatch(textoDaAna(), /"q"/);
+});
+
+// Só o começo de um WebP sem perdas: basta para a conferência, e não é uma imagem.
+function webp(largura, altura, bytes = 40) {
+  const b = new Uint8Array(bytes), bits = (largura - 1) | (altura - 1) << 14;
+  b.set(new TextEncoder().encode('RIFF\x20\0\0\0WEBPVP8L'));
+  b.set([0x2f, bits & 255, bits >> 8 & 255, bits >> 16 & 255, bits >>> 24], 20);
+  return b;
+}
+
+test('figura: só baixa quando pedida, uma vez, e continua disponível sem rede', async () => {
+  repositorio();
+  arquivos.set('figuras/grafico.webp', webp(300, 200));
+  arquivos.set('figuras/outra.webp', webp(30, 20));
+  const d = await aparelho(), rede = globalThis.fetch, pedidos = [];
+  globalThis.fetch = (url, o) => { pedidos.push(url); return rede(url, o); };
+  try {
+    await d.carregar('ana');
+    const shas = ['grafico', 'outra'].map((n) => shaDe(arquivos.get(`figuras/${n}.webp`)));
+    assert.ok(!pedidos.some((p) => shas.some((s) => p.endsWith(s))));
+    const { imagem, largura, altura } = await d.figura('grafico');
+    assert.deepEqual([imagem.type, imagem.size, largura, altura], ['image/webp', 40, 300, 200]);
+    globalThis.fetch = async () => { throw new TypeError('sem rede'); };
+    assert.equal((await d.figura('grafico')).largura, 300);
+    await assert.rejects(d.figura('outra'), { status: 0 });
+  } finally { globalThis.fetch = rede; }
+  assert.equal((await d.figura('outra')).largura, 30); // a rede voltou
+});
+
+test('figura ausente, grande demais ou de outro tipo diz o motivo; tentar de novo acha a que chegou depois', async () => {
+  repositorio();
+  arquivos.set('figuras/pesada.webp', webp(300, 200, 100_001));
+  arquivos.set('figuras/ativa.webp', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  const d = await aparelho();
+  await d.carregar('ana');
+  await assert.rejects(d.figura('nova'), /não está no repositório/);
+  await assert.rejects(d.figura('pesada'), /101 KB e o teto é 100 KB/);
+  await assert.rejects(d.figura('ativa'), /não é uma imagem WebP/);
+  assert.deepEqual([d.problemaDaFigura('nova') !== '', d.problemaDaFigura('pesada') !== '', d.problemaDaFigura('ativa')], [true, true, '']);
+  arquivos.set('figuras/nova.webp', webp(10, 10));
+  assert.equal((await d.figura('nova', true)).largura, 10);
 });

@@ -30,8 +30,33 @@ Na aba **Contribuir** você inclui uma questão, corrige uma existente ou import
 
 - Marque "gabarito oficial" só se conferiu no gabarito definitivo da banca.
 - Formatação aceita no texto: `<b>`, `<i>`, `<u>`, `<sub>`, `<sup>`, `<code>` e `<pre>`.
-- Imagens ainda não são aceitas.
+- O botão **Ver como fica** mostra a questão pronta e avisa se uma fórmula tem erro ou se falta uma figura.
 - Não copie comentários de professores nem questões inéditas de sites pagos.
+
+### Fórmula, tabela e figura
+
+Valem no texto de apoio, no enunciado, nas alternativas e na explicação. Dentro de `<pre>` e `<code>`, tudo é código.
+
+**Fórmula**, em LaTeX: `\(\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i\)` no meio da frase; `\[ … \]` numa linha só dela. O cifrão não marca fórmula, por causa de R$.
+
+**Tabela**, uma fileira por linha e colunas separadas por `|`. A linha `---` diz que a primeira é o cabeçalho. Para escrever um `|` comum, use `\|`.
+
+    <tabela>
+    Modelo | \(R^2\)
+    ---
+    Linear | 0,82
+    Árvore | 0,79
+    </tabela>
+
+**Figura**, no ponto em que ela aparece, com a descrição para quem não a vê (sem dar a resposta):
+
+    [[figura:exemplo-2026-12|Histograma com sete barras; a do meio é a mais alta.]]
+
+O arquivo fica em `figuras/exemplo-2026-12.webp`, no repositório privado, e nunca neste. Por enquanto, só entra pelo Git: envie primeiro a figura e depois a questão. O nome só tem letras minúsculas sem acento, algarismos e hífens. O teto é de 100 KB e 4000 pixels de lado; mire em 30 KB. O que é só texto, tabela, código ou fórmula não vira figura. Para comprimir (pacote `webp`):
+
+    cwebp -lossless -z 9 figura.png -o exemplo-2026-12.webp
+
+Se passar de 30 KB, acrescente `-resize 1000 0` (largura) ou, em fotos, troque `-lossless -z 9` por `-q 75`, e confira se continua legível.
 
 ## Abrir no próprio computador
 

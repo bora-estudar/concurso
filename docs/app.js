@@ -14,19 +14,119 @@ function el(nome, props = {}, ...filhos) {
   return e;
 }
 
-// Formatação permitida nas questões: só estas marcas, sem atributos e até 8 uma dentro da outra. O resto aparece como texto.
+// N.partes decide o que é marca, fórmula, figura ou tabela; o resto aparece como texto.
 function formatar(destino, texto) {
   const pilha = [destino];
-  for (const p of texto.split(new RegExp(`(</?(?:${N.MARCAS})>)`))) {
-    const m = p.match(`^<(/?)(${N.MARCAS})>$`);
+  for (const p of N.partes(texto)) {
     const topo = pilha[pilha.length - 1];
-    if (m && !m[1] && pilha.length <= 8) { const e = el(m[2]); topo.append(e); pilha.push(e); }
-    else if (m?.[1] && pilha.length > 1 && topo.localName === m[2]) pilha.pop();
-    else topo.append(p);
+    if (p.tipo === 'abre') { const e = el(p.marca); topo.append(e); pilha.push(e); }
+    else if (p.tipo === 'fecha') pilha.pop();
+    else topo.append(p.tipo === 'texto' ? p.texto : p.tipo === 'formula' ? formula(p) : p.tipo === 'figura' ? figura(p) : tabela(p));
   }
   return destino;
 }
 const texto = (t, classe = 'texto') => formatar(el('div', { className: classe }), t);
+
+function tabela({ linhas, cabecalho }) {
+  const fileira = (l, celula, props) => el('tr', {}, ...l.map((c) => formatar(el(celula, props), c)));
+  return el('div', { className: 'tabela' }, el('table', {},
+    cabecalho && linhas.length > 0 && el('thead', {}, fileira(linhas[0], 'th', { scope: 'col' })),
+    el('tbody', {}, ...linhas.slice(cabecalho ? 1 : 0).map((l) => fileira(l, 'td')))));
+}
+
+// Aviso no lugar do que não carregou. Nunca responde a questão, ainda que esteja dentro de uma alternativa.
+function falta(mensagem, tentar) {
+  return el('span', { className: 'falta', role: 'status' }, mensagem + ' ',
+    el('button', { className: 'link', type: 'button', onclick: (e) => { e.stopPropagation(); tentar(); } }, 'Tentar de novo'));
+}
+const tentarFaltas = () => tela.querySelectorAll('.falta button').forEach((b) => b.click());
+
+// O que carrega depois empurra as alternativas: não deixa o toque cair em outra.
+const empurrou = () => { liberado = Math.max(liberado, performance.now() + 300); };
+
+function figura({ nome, descricao }) {
+  const lugar = el('span', { className: 'figura' });
+  const mostrar = async (denovo) => {
+    lugar.replaceChildren(el('span', { className: 'falta' }, 'Carregando a figura…'));
+    const faltou = (motivo) => { empurrou(); lugar.replaceChildren(falta(`Falta uma figura aqui${descricao ? ` (${descricao})` : ''}: ${motivo}.`, () => mostrar(true))); };
+    try {
+      const { imagem, largura, altura } = await D.figura(nome, denovo);
+      const criar = () => {
+        const src = URL.createObjectURL(imagem), livre = () => URL.revokeObjectURL(src);
+        return el('img', { alt: descricao || 'Figura sem descrição', width: largura, height: altura, onload: livre, onerror: () => { livre(); faltou('o arquivo está danificado'); }, src });
+      };
+      empurrou();
+      lugar.replaceChildren(el('button', { type: 'button', ariaLabel: 'Ampliar a figura: ' + (descricao || 'sem descrição'),
+        onclick: (e) => { e.stopPropagation(); ampliar(criar(), largura); } }, criar()));
+    } catch (e) { faltou(e.message.replace(/\.$/, '')); }
+  };
+  mostrar();
+  return lugar;
+}
+
+// Ocupa a tela inteira, maior que nela, e rola nos dois sentidos. Fecha com um toque, Esc ou o botão de voltar do Android.
+function ampliar(img, largura) {
+  img.style.width = `max(min(100%, ${largura * 2.5}px), min(${largura}px, 250vw))`;
+  const janela = el('dialog', { id: 'ampliada', ariaLabel: 'Figura ampliada', onclick: () => janela.close(), onclose: () => janela.remove() },
+    el('button', { className: 'botao', type: 'button' }, 'Fechar'), el('div', {}, img));
+  document.body.append(janela);
+  janela.showModal();
+}
+
+// ---------- Fórmulas ----------
+
+// O KaTeX só é baixado quando aparece a primeira fórmula. Sem ele, ou se ela for inválida, fica o LaTeX como texto.
+const formula = ({ tex, bloco, fonte }) => Object.assign(el('span', { className: bloco ? 'formula bloco' : 'formula' }, fonte), { tex, bloco, fonte });
+let katex, tentativas = 0;
+function abrirKatex() {
+  return katex ??= (async () => {
+    const estilo = el('link', { rel: 'stylesheet', href: 'katex/katex.min.css' });
+    try {
+      await Promise.all([
+        import('./katex/katex.min.js' + (tentativas++ ? '?' + tentativas : '')), // há navegador que guarda a falha do endereço
+        new Promise((ok, erro) => { estilo.onload = ok; estilo.onerror = erro; document.head.append(estilo); })]);
+      return self.katex;
+    } catch (e) { katex = null; estilo.remove(); throw e; }
+  })();
+}
+const OPCOES = { throwOnError: true, strict: 'ignore', trust: false, maxSize: 20, maxExpand: 1000 };
+
+async function desenharFormulas(onde) {
+  const lista = [...onde.querySelectorAll('.formula')];
+  if (!lista.length) return;
+  let k;
+  try { k = await abrirKatex(); } catch {
+    empurrou();
+    const aviso = falta('As fórmulas não carregaram e aparecem em código.', () => { aviso.remove(); desenharFormulas(onde); });
+    return onde.prepend(aviso);
+  }
+  empurrou();
+  for (const f of lista) {
+    try { k.render(f.tex, f, { ...OPCOES, displayMode: f.bloco }); } catch { f.textContent = f.fonte; f.classList.add('invalida'); continue; }
+    if (!f.bloco && !f.closest('table')) larguras.observe(f.closest('div'));
+  }
+}
+
+// Fórmula no meio da frase quebra entre os termos. Se um termo sozinho não couber, ela vai para uma linha própria, que rola.
+const larguras = new ResizeObserver((caixas) => requestAnimationFrame(() => {
+  for (const { target } of caixas) for (const f of target.querySelectorAll('.formula:not(.bloco, .invalida)')) {
+    f.classList.toggle('larga', [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > target.clientWidth));
+  }
+}));
+
+// O que não impede de gravar, mas aparece errado ou incompleto para o grupo.
+async function conferir(q) {
+  const lista = N.avisos(q), partes = N.partesDe(q);
+  for (const p of partes) if (p.tipo === 'figura' && D.problemaDaFigura(p.nome)) lista.push(`figura "${p.nome}": ${D.problemaDaFigura(p.nome)}`);
+  const formulas = partes.filter((p) => p.tipo === 'formula');
+  if (formulas.length) {
+    try {
+      const k = await abrirKatex();
+      for (const f of formulas) try { k.renderToString(f.tex, { ...OPCOES, displayMode: f.bloco }); } catch { lista.push(`fórmula com erro: ${f.fonte.slice(0, 80)}`); }
+    } catch { lista.push('as fórmulas não puderam ser conferidas agora'); }
+  }
+  return [...new Set(lista)];
+}
 
 // ---------- Estado ----------
 
@@ -63,7 +163,10 @@ async function recarregar() {
     const erros = N.validar(q, edital);
     if (!erros.length && questoes.has(q.id)) erros.push('id repetido');
     if (erros.length) problemas.push(`${caminho}: ${typeof q?.enunciado === 'string' ? q.enunciado.slice(0, 60) : 'item ilegível'} — ${erros.join('; ')}`);
-    else { questoes.set(q.id, q); arquivoDe.set(q.id, caminho); }
+    else {
+      questoes.set(q.id, q); arquivoDe.set(q.id, caminho);
+      for (const p of N.partesDe(q)) if (p.tipo === 'figura' && D.problemaDaFigura(p.nome)) problemas.push(`${caminho}: ${q.enunciado.slice(0, 60)} — figura "${p.nome}": ${D.problemaDaFigura(p.nome)}`);
+    }
   }
   // As que já estão na memória ficam: uma pode ter sido enviada enquanto a leitura acontecia. Saem as que alguém zerou.
   respostas = N.unir(r.respostas, D.pendentes(u), respostas).filter(D.vale);
@@ -129,7 +232,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) enviarAgora();
   else if (dentro()) { redesenhar(); renovar(); }
 });
-addEventListener('online', () => { enviarAgora(); renovar(); });
+addEventListener('online', () => { tentarFaltas(); enviarAgora(); renovar(); });
 
 // ---------- Estudar ----------
 
@@ -172,21 +275,28 @@ let atual, aberta = false, corrigindo, liberado = 0;
 
 const filaAgora = (lista) => N.fila(lista, estado, u, filtros.modo || 'recomendadas').filter((q) => !vista(q.id));
 
+// O toque vale na alternativa inteira; o botão é a letra, porque figura e trecho que rola não funcionam dentro de um botão.
+let cartoes = 0;
 function cartao(q, aoTocar) {
-  return el('article', {},
+  const id = `alt-${++cartoes}-`;
+  const artigo = el('article', {},
     el('p', { className: 'meta' }, [nomes.get(N.disciplinaDe(q.assuntos[0])), [q.banca, q.ano].filter(Boolean).join(' '), !q.gabarito_oficial && 'gabarito não oficial'].filter(Boolean).join(' · ')),
     q.texto_apoio && el('div', { className: 'apoio' }, texto(q.texto_apoio)),
     texto(q.enunciado),
     el('ul', { className: 'alternativas' }, ...Object.entries(q.alternativas).map(([l, t]) =>
-      el('li', {}, el('button', { className: 'alt', type: 'button', value: l, onclick: () => aoTocar(l) }, el('b', {}, l), texto(t, ''))))));
+      el('li', { className: 'alt aberta', id: id + l, onclick: () => aoTocar(l) }, el('button', { type: 'button', value: l, 'aria-labelledby': id + l }, l), texto(t, '')))));
+  desenharFormulas(artigo);
+  return artigo;
 }
 
 // Trava as alternativas e mostra a certa (e a escolhida, se foi outra).
 function marcar(onde, q, letra) {
-  for (const b of onde.querySelectorAll('.alt')) {
+  for (const a of onde.querySelectorAll('.alt')) {
+    const b = a.querySelector('button');
     b.disabled = true;
+    a.classList.remove('aberta');
     const marca = b.value === q.gabarito ? 'certa' : b.value === letra ? 'errada' : '';
-    if (marca) { b.classList.add(marca); b.append(el('span', { className: 'marca', ariaLabel: marca, role: 'img' }, marca === 'certa' ? '✓' : '✗')); }
+    if (marca) { a.classList.add(marca); a.append(el('span', { className: 'marca', ariaLabel: marca, role: 'img' }, marca === 'certa' ? '✓' : '✗')); }
   }
 }
 
@@ -250,6 +360,7 @@ function responder(letra) {
     q.comentario ? el('details', { className: 'explicacao' }, el('summary', {}, 'Explicação'), texto(q.comentario)) : '',
     el('p', { className: 'meta' }, [q.assuntos.map((a) => nomes.get(a)).join('; '), q.prova, q.fonte, q.incluida_por && 'incluída por ' + q.incluida_por].filter(Boolean).join(' · ')),
     el('button', { className: 'link', type: 'button', onclick: () => { corrigindo = q; location.hash = 'contribuir'; } }, 'Corrigir esta questão'));
+  desenharFormulas($('depois'));
   barra.className = m.certa ? 'acertou' : 'errou';
   const botao = el('button', { className: 'botao', type: 'button', onclick: proxima }, 'Próxima');
   const resultado = m.certa ? 'Certa' : `Errada. É a ${q.gabarito}`;
@@ -261,7 +372,7 @@ function responder(letra) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('select, input, textarea')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('select, input, textarea') || $('ampliada')) return;
   const l = e.key.toUpperCase();
   if (/^[A-E]$/.test(l)) responder(l);
 });
@@ -459,10 +570,12 @@ function formulario(q) {
   const caminho = q ? arquivoDe.get(id) : `questoes/${u}-${new Date().toISOString().slice(0, 7)}.json`;
   const conhecidas = new Set([JSON.stringify(q)]); // versões que esta correção pode substituir: a original e as já tentadas
 
-  return el('form', { onsubmit: async (e) => {
-    e.preventDefault();
-    const v = Object.fromEntries([...new FormData(e.target)].map(([k, x]) => [k, x.replace(/\r\n/g, '\n').trim()]));
-    const nova = {
+  const previa = el('div', { ariaLive: 'polite' });
+  let avisado = '';
+
+  const montar = (form) => {
+    const v = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, x.replace(/\r\n/g, '\n').trim()]));
+    return {
       ...q,
       id,
       assuntos: [v.assunto || v.disciplina, ...(q?.assuntos.slice(1) ?? [])],
@@ -472,9 +585,23 @@ function formulario(q) {
       gabarito: v.gabarito || null, gabarito_oficial: oficial.checked,
       comentario: v.comentario, incluida_por: q?.incluida_por ?? u,
     };
+  };
+  const ver = async (form) => {
+    const nova = montar(form), notas = await conferir(nova);
+    previa.replaceChildren(notas.length ? el('p', { className: 'aviso' }, `Confira: ${notas.join('; ')}.`) : '', cartao(nova, () => {}),
+      nova.comentario ? texto(nova.comentario) : '');
+    desenharFormulas(previa);
+  };
+
+  return el('form', { onsubmit: async (e) => {
+    e.preventDefault();
+    const nova = montar(e.target);
     const erros = N.validar(nova, edital);
     if (erros.length) return dizer('Falta corrigir: ' + erros.join('; ') + '.');
     if (!q && [...questoes.values()].some((x) => x.id !== id && N.impressao(x) === N.impressao(nova))) return dizer('Essa questão já está na base.');
+    botao.disabled = true;
+    const notas = (await conferir(nova)).join('; ');
+    if (notas !== avisado) { avisado = notas; botao.disabled = false; if (notas) return dizer(`Confira: ${notas}. Para salvar assim mesmo, toque de novo.`); }
     botao.disabled = true;
     try {
       await D.atualizar(caminho, q ? (t) => {
@@ -499,7 +626,8 @@ function formulario(q) {
   escolha('Gabarito', 'gabarito', [['', 'Sem gabarito ou anulada'], ...LETRAS.map((l) => [l, l])], q?.gabarito ?? ''),
   el('label', { className: 'marcar' }, oficial, 'Gabarito oficial da banca'),
   campo('Explicação, se quiser', 'comentario', { rows: 3 }),
-  aviso, botao);
+  el('p', { className: 'meta' }, 'Fórmula em LaTeX: \\(\\frac{a}{b}\\). Tabela: colunas separadas por | entre <tabela> e </tabela>. Figuras são incluídas por quem cuida do grupo.'),
+  aviso, el('div', { className: 'botoes' }, el('button', { className: 'botao leve', type: 'button', onclick: (e) => ver(e.target.form) }, 'Ver como fica'), botao), previa);
 }
 
 function importacao() {
@@ -529,10 +657,13 @@ function importacao() {
       } }, `Incluir ${boas.length}`);
       const exemplo = boas[0] && cartao(boas[0], () => {});
       if (exemplo) marcar(exemplo, boas[0]);
+      const notas = (await Promise.all(boas.map(async (q) => (await conferir(q)).map((n) => `${q.enunciado.slice(0, 60)}: ${n}`)))).flat();
       const certoErrado = cont((q) => q.alternativas.C === 'Certo' && !q.alternativas.A);
       saida.replaceChildren(
         el('p', {}, `${boas.length} prontas, ${recusadas.length} recusadas. ${cont((q) => !q.gabarito)} sem gabarito, ${cont((q) => !q.assuntos[0].includes('.'))} sem assunto do edital${certoErrado ? `, ${certoErrado} de Certo ou Errado` : ''}.`),
         recusadas.length ? el('ul', { className: 'lista' }, ...recusadas.slice(0, 50).map((r) => el('li', {}, `Linha ${r.linha}: ${r.motivo}. ${r.trecho}`))) : '',
+        notas.length ? el('p', {}, `${notas.length} avisos nas prontas:`) : '',
+        notas.length ? el('ul', { className: 'lista' }, ...notas.slice(0, 50).map((n) => el('li', {}, n))) : '',
         exemplo ? el('h2', {}, 'Confira a primeira') : '', exemplo ?? '',
         aviso, botao);
     } catch (e) { saida.replaceChildren(el('p', { className: 'aviso' }, e.message)); }

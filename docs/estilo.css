@@ -55,20 +55,41 @@ select, input:not([type=checkbox]), textarea { width: 100%; min-height: 2.75rem;
 .apoio { margin: 0 0 1rem; padding-left: .8rem; border-left: 2px solid var(--linha); }
 .apoio .texto { font-size: 1rem; }
 pre, code { font: .92em/1.45 ui-monospace, monospace; }
-pre { margin: .5rem 0; overflow-x: auto; white-space: pre; }
+pre { margin: .5rem 0; padding-bottom: .8rem; overflow-x: auto; white-space: pre; }
+
+.formula { white-space: normal; overflow-wrap: normal; }
+.formula.bloco, .formula.larga { display: block; overflow: auto hidden; padding: .3rem 0; }
+.formula .katex-display { margin: .3rem 0; }
+.formula.invalida { font: .92em/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
+.tabela { margin: .6rem 0; overflow-x: auto; font-size: .85rem; line-height: 1.35; white-space: normal; overflow-wrap: normal; }
+.tabela table { width: auto; font-size: inherit; }
+.tabela tr > :is(th, td) { padding: .25rem .45rem; border: 1px solid var(--linha); text-align: left; }
+.tabela tr > th { font-weight: 600; color: inherit; }
+.figura { display: block; margin: .6rem 0; }
+.figura button { display: block; max-width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.figura img, #ampliada img { display: block; height: auto; padding: .4rem; background: #fff; border-radius: .4rem; }
+.figura img { max-width: 100%; }
+.falta { display: block; padding: .5rem .7rem; border: 1px dashed var(--suave); border-radius: .4rem; color: var(--suave); font-size: .85rem; white-space: normal; }
+article > .falta { margin-bottom: .75rem; }
+#ampliada { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--fundo); overflow: hidden; }
+#ampliada > div { height: 100%; overflow: auto; cursor: zoom-out; }
+#ampliada .botao { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); }
 
 .alternativas { display: grid; gap: .5rem; margin: 1.1rem 0; padding: 0; list-style: none; }
-.alt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .4rem; width: 100%; min-height: 3rem; padding: .65rem .75rem; text-align: left; background: var(--papel); border: 1px solid var(--linha); border-radius: .6rem; cursor: pointer; }
-.alt > b { color: var(--suave); }
+.alt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .4rem; min-height: 3rem; padding: .65rem .75rem; background: var(--papel); border: 1px solid var(--linha); border-radius: .6rem; }
+.alt.aberta { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.alt > button { align-self: start; padding: 0; border: 0; background: none; color: var(--suave); font-weight: 700; text-align: left; cursor: inherit; }
+.alt > div > :is(pre, .tabela, .figura):first-child { margin-top: 0; }
+.alt > div > :is(pre, .tabela, .figura):last-child { margin-bottom: 0; }
 .alt > div { white-space: pre-wrap; overflow-wrap: anywhere; }
-.alt:active:enabled { border-color: var(--tinta); }
-.alt:disabled { cursor: default; opacity: 1; color: var(--suave); }
+.alt.aberta:active { border-color: var(--tinta); }
+.alt:not(.aberta) { color: var(--suave); }
 .alt.certa, .alt.errada { color: var(--tinta); }
 .alt.certa { background: var(--certo-fundo); border-color: var(--certo); }
 .alt.errada { background: var(--errado-fundo); border-color: var(--errado); }
 .alt .marca { font-weight: 700; }
-.alt.certa > :is(b:first-child, .marca) { color: var(--certo); }
-.alt.errada > :is(b:first-child, .marca) { color: var(--errado); }
+.alt.certa > :is(button, .marca) { color: var(--certo); }
+.alt.errada > :is(button, .marca) { color: var(--errado); }
 .explicacao { margin: 1rem 0; }
 .explicacao summary { padding: .5rem 0; cursor: pointer; font-weight: 600; }
 .elo { color: var(--suave); font-size: .9rem; }

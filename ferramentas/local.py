@@ -9,6 +9,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 CAMINHO = re.compile(r"(questoes/[\w.-]+\.json|progresso/[A-Za-z0-9-]+/\d{4}-\d\d\.jsonl)")
+FIGURA = re.compile(r"figuras/[a-z0-9-]+\.webp")  # só leitura: o site não grava figuras
 TRAVA = threading.Lock()
 
 
@@ -21,6 +22,7 @@ class Pedido(SimpleHTTPRequestHandler):
     extensions_map = {
         ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
         ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".csv": "text/csv",
+        ".woff2": "font/woff2", ".md": "text/plain",
     }
 
     def __init__(self, *a, **k):
@@ -30,7 +32,7 @@ class Pedido(SimpleHTTPRequestHandler):
         dados = self.server.dados
         for p in sorted(dados.rglob("*")):
             nome = p.relative_to(dados).as_posix()
-            if CAMINHO.fullmatch(nome) and p.is_file() and not p.is_symlink():
+            if (CAMINHO.fullmatch(nome) or FIGURA.fullmatch(nome)) and p.is_file() and not p.is_symlink():
                 yield nome, p.read_bytes()
 
     def enviar(self, status, corpo, tipo="application/json"):
@@ -72,7 +74,7 @@ class Pedido(SimpleHTTPRequestHandler):
             return self.enviar(200, {"login": self.server.usuario})
         if "/git/trees/main" in self.path:
             with TRAVA:
-                itens = [{"path": n, "type": "blob", "sha": sha(c)} for n, c in self.arquivos()]
+                itens = [{"path": n, "type": "blob", "sha": sha(c), "size": len(c)} for n, c in self.arquivos()]
             return self.enviar(200, {"tree": itens, "truncated": False})
         if m := re.search(r"/git/blobs/([0-9a-f]{40})$", self.path):
             with TRAVA:

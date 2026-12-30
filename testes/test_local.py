@@ -53,11 +53,23 @@ class Local(unittest.TestCase):
         arvore = json.loads(self.pedir("GET", "/api/repos/x/y/git/trees/main?recursive=1")[1])["tree"]
         self.assertEqual(self.pedir("GET", "/api/repos/x/y/git/blobs/" + arvore[0]["sha"]), (200, b"[2]"))
 
+    def test_figuras_so_leitura(self):
+        pasta = Path(self.pasta.name) / "figuras"
+        pasta.mkdir()
+        conteudo = b"RIFF\0\xff\r\n"
+        for nome in ["grafico-1.webp", "Fora do padrao.webp", "x.svg", "x.png"]:
+            (pasta / nome).write_bytes(conteudo)
+        arvore = json.loads(self.pedir("GET", "/api/repos/x/y/git/trees/main?recursive=1")[1])["tree"]
+        self.assertEqual([(a["path"], a["size"]) for a in arvore], [("figuras/grafico-1.webp", len(conteudo))])
+        self.assertEqual(self.pedir("GET", "/api/repos/x/y/git/blobs/" + arvore[0]["sha"]), (200, conteudo))
+        self.assertEqual(self.gravar("figuras/nova.webp", "x")[0], 404)
+
     def test_tipos_nao_dependem_do_sistema(self):
         mimetypes.add_type("text/plain", ".js")  # como em alguns registros do Windows
         self.addCleanup(mimetypes.init)
         for caminho, tipo in {"/": "text/html", "/app.js": "text/javascript", "/estilo.css": "text/css", "/edital.json": "application/json",
-                              "/icone.svg": "image/svg+xml", "/manifest.webmanifest": "application/manifest+json", "/modelo.csv": "text/csv"}.items():
+                              "/icone.svg": "image/svg+xml", "/manifest.webmanifest": "application/manifest+json", "/modelo.csv": "text/csv",
+                              "/katex/fonts/KaTeX_Main-Regular.woff2": "font/woff2"}.items():
             c = http.client.HTTPConnection("127.0.0.1", self.s.server_port, timeout=5)
             c.request("GET", caminho)
             r = c.getresponse()
