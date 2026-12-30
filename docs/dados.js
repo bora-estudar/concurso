@@ -1,7 +1,7 @@
 // Leitura e gravação do repositório privado de dados pela API do GitHub.
 // Em localhost a mesma API é imitada por ferramentas/local.py sobre a pasta dados/.
 
-import { instante } from './nucleo.js';
+import { carimbo, instante } from './nucleo.js';
 
 export const REPO = 'bora-estudar/concurso-dados';
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -69,7 +69,7 @@ const RESPOSTAS = /^progresso\/([A-Za-z0-9-]+)\/\d{4}-\d\d\.jsonl$/;
 const QUESTOES = /^questoes\/[\w.-]+\.json$/;
 
 // Tudo o que vem do repositório é tratado como dado não confiável; quem chama valida cada item.
-export async function carregar() {
+export async function carregar(u) {
   await lerArvore();
   const problemas = [], questoes = [], respostas = [];
   await Promise.all([...arvore.keys()].map(async (caminho) => {
@@ -86,17 +86,25 @@ export async function carregar() {
       } catch { problemas.push(`${caminho}: não é uma lista JSON válida`); }
     }
   }));
+  for (const k of chavesPendentes(u)) if (!vale({ u, em: emDe(u, k) })) localStorage.removeItem(k);
   const cofre = await caches.open('conteudo');
   const uso = new Set([...arvore.values()].map(chaveDe));
   for (const p of await cofre.keys()) if (!uso.has(p.url)) await cofre.delete(p);
   return { questoes, respostas, problemas };
 }
 
+// Zerar grava a linha {"zerado": instante}: as respostas da pessoa até esse instante deixam de contar, venham de que arquivo,
+// aparelho ou leitura vierem. Aqui fica o último de cada pessoa, que nunca volta atrás.
+const zerados = new Map();
+export const zeradoEm = (u) => zerados.get(u) ?? 0;
+export const vale = ({ u, em }) => (instante(em)?.t ?? 0) > zeradoEm(u);
+
 // O autor vem da pasta, nunca de dentro do arquivo.
 function lerRespostas(texto, u) {
   return texto.split('\n').flatMap((l) => {
     try {
-      const { q, r, em } = JSON.parse(l);
+      const { q, r, em, zerado } = JSON.parse(l);
+      zerados.set(u, Math.max(zeradoEm(u), instante(zerado)?.t ?? 0));
       return typeof q === 'string' && typeof r === 'string' && instante(em) ? [{ u, q, r, em }] : [];
     } catch { return []; }
   });
@@ -135,6 +143,7 @@ export async function atualizar(caminho, mudar, mensagem) {
 
 const prefixo = (u) => `resposta:${u}:`;
 const chavesPendentes = (u) => Object.keys(localStorage).filter((k) => k.startsWith(prefixo(u)));
+const emDe = (u, k) => k.slice(prefixo(u).length, k.lastIndexOf(':'));
 
 export const pendentes = (u) => chavesPendentes(u).map((k) => ({ u, ...JSON.parse(localStorage.getItem(k)) }));
 
@@ -144,18 +153,38 @@ export function registrar({ u, q, r, em }) {
 
 let envio = Promise.resolve();
 export const enviar = (u) => (envio = envio.catch(() => {}).then(async () => {
-  const todas = chavesPendentes(u).sort();
-  const mesDe = (k) => JSON.parse(localStorage.getItem(k)).em.slice(0, 7);
-  for (const mes of new Set(todas.map(mesDe))) {
-    const chaves = todas.filter((k) => mesDe(k) === mes);
-    const linhas = chaves.map((k) => localStorage.getItem(k));
+  // Lidas de uma vez: outra aba ou uma releitura pode tirar pendentes daqui durante o envio.
+  const todas = chavesPendentes(u).sort().map((k) => ({ k, linha: localStorage.getItem(k), em: emDe(u, k) }));
+  for (const mes of new Set(todas.map((p) => p.em.slice(0, 7)))) {
+    const doMes = todas.filter((p) => p.em.startsWith(mes));
     await atualizar(`progresso/${u}/${mes}.jsonl`, (texto) => {
+      lerRespostas(texto, u); // se outro aparelho zerou, o arquivo diz
       const ja = new Set(texto.split('\n'));
-      return texto + linhas.filter((l) => !ja.has(l)).map((l) => l + '\n').join('');
+      return texto + doMes.filter((p) => !ja.has(p.linha) && vale({ u, em: p.em })).map((p) => p.linha + '\n').join('');
     }, `respostas de ${u}`);
-    chaves.forEach((k) => localStorage.removeItem(k));
+    doMes.forEach((p) => localStorage.removeItem(p.k));
   }
 }));
+
+// Apaga as respostas de u. A primeira gravação já zera tudo de uma vez; as outras só limpam os arquivos dos outros meses.
+// Devolve false se essa limpeza ficou pela metade: o que sobrou não conta, e repetir termina o serviço.
+export function zerar(u) {
+  const em = carimbo(), linha = JSON.stringify({ zerado: em }) + '\n', antigas = chavesPendentes(u);
+  const doMes = `progresso/${u}/${em.slice(0, 7)}.jsonl`, mensagem = `${u} zerou as próprias respostas`;
+  const vez = envio.catch(() => {}).then(async () => { // na fila do envio: um envio em curso termina antes
+    await atualizar(doMes, () => linha, mensagem);
+    lerRespostas(linha, u);
+    antigas.forEach((k) => localStorage.removeItem(k));
+    try {
+      for (const caminho of [...arvore.keys()]) {
+        if (caminho !== doMes && caminho.match(RESPOSTAS)?.[1] === u) await atualizar(caminho, (t) => (lerRespostas(t, u).length ? linha : t), mensagem);
+      }
+      return true;
+    } catch { return false; }
+  });
+  envio = vez;
+  return vez;
+}
 
 export async function sair() {
   localStorage.clear();

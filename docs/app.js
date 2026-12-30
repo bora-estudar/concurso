@@ -56,7 +56,7 @@ async function abrir() {
 }
 
 async function recarregar() {
-  const r = await D.carregar();
+  const r = await D.carregar(u);
   problemas = r.problemas;
   questoes = new Map(); arquivoDe = new Map();
   for (const { q, caminho } of r.questoes) {
@@ -65,10 +65,11 @@ async function recarregar() {
     if (erros.length) problemas.push(`${caminho}: ${typeof q?.enunciado === 'string' ? q.enunciado.slice(0, 60) : 'item ilegível'} — ${erros.join('; ')}`);
     else { questoes.set(q.id, q); arquivoDe.set(q.id, caminho); }
   }
-  // As que já estão na memória ficam: uma pode ter sido enviada enquanto a leitura acontecia.
-  respostas = N.unir(r.respostas, D.pendentes(u), respostas);
+  // As que já estão na memória ficam: uma pode ter sido enviada enquanto a leitura acontecia. Saem as que alguém zerou.
+  respostas = N.unir(r.respostas, D.pendentes(u), respostas).filter(D.vale);
   estado = N.calcular(questoes, respostas);
   carregadoEm = Date.now();
+  if (dentro()) mostrarSinal(); // a leitura descarta pendentes que outro aparelho zerou
 }
 
 // Traz o que mudou em outros aparelhos se a última leitura já venceu; enquanto isso, a tela continua em uso. A questão que está na tela não é trocada.
@@ -234,7 +235,7 @@ function responder(letra) {
   const q = atual;
   // #depois só existe com a questão na tela: fora dela, as teclas não respondem nada.
   if (!aberta || !$('depois') || performance.now() < liberado || !Object.hasOwn(q.alternativas, letra)) return;
-  const resposta = { u, q: q.id, r: letra, em: N.carimbo() };
+  const resposta = { u, q: q.id, r: letra, em: N.carimbo(Math.max(Date.now(), D.zeradoEm(u) + 1)) }; // relógio atrasado: a resposta nova não pode parecer anterior ao zerar
   try { D.registrar(resposta); } catch { alert('Não foi possível guardar a resposta neste aparelho.'); return; }
   aberta = false;
   vistas.set(q.id, Date.now());
@@ -372,8 +373,54 @@ function contribuir(q) {
       importacao(),
       problemas.length ? el('div', {}, el('h2', {}, 'Questões com problema'), el('ul', { className: 'lista' }, ...problemas.map((p) => el('li', {}, p)))) : '',
       semGabarito(),
+      zerarRespostas(),
       D.LOCAL ? '' : el('p', {}, el('button', { className: 'link', type: 'button', onclick: sair }, 'Sair deste aparelho')),
     ]));
+}
+
+// Dois toques em lugares diferentes, com uma leitura no meio: ela confere a conexão e dá o número certo de respostas.
+function zerarRespostas() {
+  const caixa = el('div', { className: 'zerar', ariaLive: 'polite' });
+  const botao = (nome, onclick, classe = 'botao leve') => el('button', { className: classe, type: 'button', onclick }, nome);
+  const mostrar = (paragrafos, ...botoes) => caixa.replaceChildren(el('div', { className: 'aviso' }, ...paragrafos.map((t) => el('p', {}, t)), el('div', { className: 'botoes' }, ...botoes)));
+  const fechar = () => caixa.replaceChildren(botao('Zerar minhas respostas', perguntar, 'link'));
+  const quantas = (n) => (n === 1 ? '1 resposta' : `${n} respostas`);
+
+  async function perguntar() {
+    mostrar(['Contando suas respostas…']);
+    try { await recarregar(); } catch (e) {
+      if (e.status === 401) return entrar('O acesso expirou. Nada foi apagado.');
+      return mostrar([`${e.message} Para zerar é preciso estar conectado. Nada foi apagado.`], botao('Fechar', fechar), botao('Tentar de novo', perguntar));
+    }
+    const n = respostas.filter((r) => r.u === u).length;
+    if (!n) return mostrar(['Você não tem respostas para apagar.'], botao('Fechar', fechar));
+    const desde = performance.now();
+    mostrar([
+      `Apagar ${n === 1 ? 'sua única resposta' : `suas ${n} respostas`}? Sua pontuação, suas revisões e sua contagem voltam ao início, em todos os seus aparelhos. Não dá para desfazer por aqui.`,
+      'As questões e as respostas dos outros ficam como estão. A pontuação deles pode mudar um pouco, porque a das questões é recalculada sem as suas respostas.',
+      ...(D.LOCAL ? [] : ['O histórico do repositório privado do grupo continua guardando as respostas antigas.']),
+    ], botao('Cancelar', fechar), botao(`Apagar ${quantas(n)}`, () => { if (performance.now() - desde > 600) apagar(n); }, 'botao'));
+  }
+
+  async function apagar(n) {
+    const antigas = new Set(respostas.filter((r) => r.u === u));
+    mostrar(['Apagando…']);
+    let limpou;
+    try { limpou = await D.zerar(u); } catch (e) {
+      if (e.status === 401) return entrar('O acesso expirou. Suas respostas não foram apagadas.');
+      return mostrar([`Não foi possível confirmar se as respostas foram apagadas. ${e.message} Tente de novo.`], botao('Fechar', fechar), botao('Tentar de novo', () => apagar(n)));
+    }
+    respostas = respostas.filter((r) => !antigas.has(r));
+    estado = N.calcular(questoes, respostas);
+    vistas = new Map();
+    enviarAgora(); // o que foi respondido durante a espera, e o aviso de falha, se havia
+    redesenhar();
+    if (limpou) mostrar([`Pronto: ${quantas(n)} ${n === 1 ? 'apagada' : 'apagadas'}. Você recomeça do zero.`], botao('Fechar', fechar));
+    else mostrar(['Suas respostas já não contam, mas parte delas continua nos arquivos porque a conexão falhou no fim.'], botao('Fechar', fechar), botao('Terminar de apagar', () => apagar(n)));
+  }
+
+  fechar();
+  return caixa;
 }
 
 async function sair() {

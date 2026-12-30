@@ -112,6 +112,9 @@ td small { display: block; white-space: nowrap; color: var(--suave); }
 .escolha { display: flex; gap: 1rem; }
 .escolha button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--suave); cursor: pointer; }
 .escolha [aria-pressed=true] { color: var(--tinta); font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
+.aviso > p { margin: 0 0 .7rem; }
+.zerar { margin-top: 1.5rem; }
+.botoes { display: flex; flex-wrap: wrap; gap: .6rem; }
 .aviso { padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: .6rem; background: var(--papel); }
 form { display: grid; gap: .8rem; }
 .marcar { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; color: var(--tinta); font-size: 1rem; }
