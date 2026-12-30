@@ -522,8 +522,7 @@ function comoConseguir() {
   tela.replaceChildren(el('h2', {}, 'Como conseguir a chave'),
     el('ol', { className: 'passos' },
       el('li', {}, 'As questões ficam no GitHub, um site gratuito. Crie uma conta nele e aceite o convite do grupo, que chega por e-mail.'),
-      el('li', {}, ...(dono === 'DEFINIR-ORGANIZACAO' ? ['Abra a página de criação da chave. O endereço aparecerá aqui quando o grupo for criado.']
-        : ['Abra a ', el('a', { href: criar, target: '_blank', rel: 'noopener' }, 'página de criação da chave'), ', que já vem quase toda preenchida.'])),
+      el('li', {}, 'Abra a ', el('a', { href: criar, target: '_blank', rel: 'noopener' }, 'página de criação da chave'), ', que já vem quase toda preenchida.'),
       el('li', {}, `Em "Repository access", escolha "Only select repositories" e marque só ${repo}.`),
       el('li', {}, 'Toque em "Generate token" e copie o código que aparece.'),
       el('li', {}, 'Volte aqui e cole. Se não abrir, espere quem cuida do grupo aprovar a chave e tente de novo.')),

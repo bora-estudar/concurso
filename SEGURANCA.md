@@ -41,13 +41,17 @@ Uma sessão comum de agente roda como o usuário do computador e alcança tudo q
 
 A mudança chega aos outros só depois que uma pessoa lê o que mudou e envia, **fora** do isolamento. Não rode código novo do agente fora dele antes dessa leitura.
 
-O agente pode gravar na pasta `.git` do projeto e, com isso, falsear o que o Git mostra ali. Por isso, leia e envie por uma cópia que ele não alcança, criada uma vez, depois da primeira publicação:
+O agente pode gravar na pasta `.git` do projeto e, com isso, falsear o que o Git mostra ali. Por isso, leia e envie por uma cópia que ele não alcança, criada uma vez (quem fez a primeira publicação já a tem):
 
-    git clone --no-checkout URL-DO-CONCURSO ~/concurso-revisao
+    git clone --no-checkout https://github.com/bora-estudar/concurso.git ~/concurso-revisao
 
 A cada envio, de dentro de `~/concurso-revisao`, com o caminho do projeto no lugar de `PROJETO`:
 
     git fetch origin && git fetch --no-tags PROJETO main && LESS=FX git diff --no-color --text origin/main FETCH_HEAD
+
+Confira também a identidade dos commits, que fica pública e deve ser só `bora-estudar`:
+
+    git log --format='%h %an <%ae> | %cn <%ce> | %s' origin/main..FETCH_HEAD
 
 Leia até o fim. Se estiver tudo certo:
 
@@ -59,9 +63,7 @@ O `srt` ainda é uma prévia e declara precisar do Node.js 22.12 ou mais novo (v
 
 **Debian:** precisa de `bubblewrap`, `socat` e `ripgrep`. **Windows:** os amigos não precisam de agente. Se alguém quiser, rode no WSL2, com o projeto dentro do WSL e as mesmas regras; no WSL, acrescente `/mnt` à lista negada (já está) para esconder os discos do Windows.
 
-## Passos que dependem de decisão
-
-Nada disto foi feito.
+## Passos de instalação
 
 ### Agente isolado (uma vez)
 
@@ -76,17 +78,19 @@ Para usar, na pasta do projeto:
 
 ### Publicação
 
-1. Criar uma organização gratuita no GitHub, exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
-2. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono. Em "Member privileges", desmarcar tudo em "Repository creation" e em "Pages creation": todos os sites da organização têm o mesmo endereço de base e dividem o armazenamento do navegador, então a página de um membro poderia ler as chaves guardadas por este site.
-3. Criar `concurso-dados`, **privado**, com o conteúdo de `dados/`, no ramo `main`, e desligar o Actions nele. Convidar os três amigos como membros, com permissão Write só nele.
-4. Em `docs/dados.js`, trocar `DEFINIR-ORGANIZACAO` pelo nome da organização.
-5. Criar `concurso`, **público** (exigência do Pages gratuito), só com o código. Só o dono envia; os amigos sugerem por pull request. Ativar uma regra em `main` contra apagar e reescrever o histórico. O nome e o e-mail gravados nos commits ficam públicos; se não quiser, use o e-mail privado do GitHub e recrie os commits antes do primeiro envio.
-6. Ligar o Pages em `main`, pasta `/docs`.
-7. Testar com duas contas antes de avisar o grupo.
+A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
+
+1. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono; em "Member privileges", tudo desmarcado em "Repository creation".
+2. `concurso-dados`, **privado**: enviar o conteúdo de `dados/` ao ramo `main` e desligar o Actions.
+3. `concurso`, **público** (exigência do Pages gratuito): enviar só o código, a partir de `~/concurso-revisao`. Só o dono envia; os amigos sugerem por pull request. Ativar uma regra em `main` contra apagar e reescrever o histórico.
+4. Ligar o Pages em `main`, pasta `/docs`. O site fica em https://bora-estudar.github.io/concurso/. Depois, em "Member privileges", desmarcar "Pages creation": todos os sites da organização têm o mesmo endereço de base e dividem o armazenamento do navegador, então a página de um membro poderia ler as chaves guardadas por este site.
+5. Convidar os amigos como membros, com permissão Write só em `concurso-dados`, e testar com duas contas antes de avisar o grupo.
+
+**O que fica público:** o código, o histórico e a conta de quem envia. Os commits usam a identidade da organização, mas a página "Activity" do repositório e a API do GitHub mostram qual conta fez cada push. Quem abre um pull request também aparece, com o nome e o e-mail gravados nos commits dele.
 
 ### Entrada de cada pessoa
 
-Aceitar o convite da organização e seguir o passo a passo da tela de entrada do site, em "Como conseguir a minha chave" (dá para mandar o link direto: o endereço do site com `#chave` no fim). A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
+Aceitar o convite da organização e seguir o passo a passo da tela de entrada do site, em "Como conseguir a minha chave" (dá para mandar o link direto: https://bora-estudar.github.io/concurso/#chave). A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
 
 Perdeu o celular? Apague a chave em Settings > Developer settings e crie outra.
 
@@ -95,7 +99,7 @@ Perdeu o celular? Apague a chave em Settings > Developer settings e crie outra.
 Uma vez por semana, no computador de alguém. Cada execução baixa tudo de novo e cria um arquivo completo, então uma cópia ruim não substitui a anterior; se algum passo falhar, nenhum arquivo é criado:
 
     pasta=$(mktemp -d) &&
-    git clone --mirror URL-DO-CONCURSO-DADOS "$pasta/dados" &&
+    git clone --mirror https://github.com/bora-estudar/concurso-dados.git "$pasta/dados" &&
     git -C "$pasta/dados" bundle create ~/copia-concurso-$(date +%F-%H%M).bundle --all &&
     echo "Cópia pronta"
 

@@ -3,7 +3,7 @@
 
 import { instante } from './nucleo.js';
 
-export const REPO = 'DEFINIR-ORGANIZACAO/concurso-dados';
+export const REPO = 'bora-estudar/concurso-dados';
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? '/api' : 'https://api.github.com';
 

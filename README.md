@@ -4,7 +4,7 @@ Questões para o concurso de Auditor do Banco Central (FGV, prova em 11/04/2027)
 
 ## Como usar
 
-1. Abra o endereço do site no celular ou no computador (Linux ou Windows). Não precisa instalar nada.
+1. Abra https://bora-estudar.github.io/concurso/ no celular ou no computador (Linux ou Windows). Não precisa instalar nada.
 2. No celular, use "Adicionar à tela inicial" e, daí em diante, abra sempre pelo ícone. Faça isso antes de colar a chave: no iPhone, o ícone não aproveita o que foi colado no Safari.
 3. Na primeira vez, cole sua chave de acesso. O link "Como conseguir a minha chave", na própria tela, mostra o passo a passo.
 
