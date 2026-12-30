@@ -127,6 +127,13 @@ export function rankingDisciplina(estado, d, pessoas) {
 // Só as disciplinas de todos os perfis: a mesma régua para todo mundo.
 export const comuns = (edital) => edital.disciplinas.filter((d) => d.perfis.length === Object.keys(edital.perfis).length);
 
+// Agrupa as disciplinas como o edital: primeiro as de todos os perfis, depois as de cada um. Duas podem ter o mesmo nome.
+export function porPerfil(edital, disciplinas) {
+  const gerais = comuns(edital);
+  return [['Todos os perfis', (d) => gerais.includes(d)], ...Object.entries(edital.perfis).map(([p, nome]) => [nome, (d) => !gerais.includes(d) && d.perfis[0] === +p])]
+    .map(([nome, f]) => ({ nome, disciplinas: disciplinas.filter(f) })).filter((g) => g.disciplinas.length);
+}
+
 // Média das pontuações nas disciplinas comuns, com o peso das questões no edital; null para quem não respondeu nenhuma delas,
 // ainda que tenha respondido outras. `respostas` soma todas as disciplinas.
 export function rankingGeral(estado, edital, pessoas) {
@@ -372,10 +379,9 @@ export function lerCSV(texto) {
 const APELIDOS = {
   linguaportuguesa: ['portugues'], linguainglesa: ['ingles'],
   raciociniologico: ['rlm'], raciociniologicomatematico: ['rlm'], matematica: ['rlm'],
-  supervisaodosistemafinanceironacionaledosistemadepagamentosbrasileiro: ['supervisao'],
   direitoadministrativo: ['direito'], direitocomercial: ['direito'], direitoempresarial: ['direito'], direitopenal: ['direito'],
   macroeconomia: ['macro'], microeconomia: ['micro'],
-  financas: ['financas-sup', 'financas-eco'], estatistica: ['econometria', 'dados-estatistica'],
+  estatistica: ['econometria', 'dados-estatistica'],
 };
 
 // Devolve {id, original} ou {erro}.
@@ -384,10 +390,14 @@ function acharAssunto(edital, disciplina, assunto) {
   const porId = edital.disciplinas.flatMap((d) => [d, ...d.assuntos]).find((x) => x.id === assunto.trim().toLowerCase());
   if (porId) return { id: porId.id };
   const exata = edital.disciplinas.filter((x) => normalizar(x.id) === nd || normalizar(x.nome) === nd);
-  const [d, ...outras] = exata.length ? exata : edital.disciplinas.filter((x) => Object.hasOwn(APELIDOS, nd) && APELIDOS[nd].includes(x.id));
+  const possiveis = exata.length ? exata : edital.disciplinas.filter((x) => Object.hasOwn(APELIDOS, nd) && APELIDOS[nd].includes(x.id));
+  const doAssunto = (d) => na && d.assuntos.find((x) => x.id === `${d.id}.${assunto.trim()}` || normalizar(x.nome) === na || normalizar(x.nome.split(': ').pop()) === na);
+  // Com mais de uma, o nome do assunto decide, se só uma delas o tiver; o número, não, porque cada uma tem a sua contagem.
+  const comAssunto = /^\s*\d+\s*$/.test(assunto) ? [] : possiveis.filter(doAssunto);
+  const [d, ...outras] = comAssunto.length === 1 ? comAssunto : possiveis;
   if (!d) return { erro: `disciplina "${disciplina}" não está no edital` };
-  if (outras.length) return { erro: `"${disciplina}" existe em mais de um perfil; escreva ${[d, ...outras].map((x) => `"${x.nome}" (perfil ${edital.perfis[x.perfis[0]]})`).join(' ou ')}` };
-  const a = na && d.assuntos.find((x) => x.id === `${d.id}.${assunto.trim()}` || normalizar(x.nome) === na || normalizar(x.nome.split(': ').pop()) === na);
+  if (outras.length) return { erro: `"${disciplina}" existe em mais de um perfil; na coluna disciplina, escreva ${[d, ...outras].map((x) => `${x.id} (${x.nome}, perfil ${edital.perfis[x.perfis[0]]})`).join(' ou ')}` };
+  const a = doAssunto(d);
   return a ? { id: a.id } : { id: d.id, original: assunto.trim() };
 }
 

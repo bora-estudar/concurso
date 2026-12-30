@@ -18,7 +18,7 @@ Questões para o concurso de Auditor do Banco Central (FGV, prova em 11/04/2027)
 A aba **Grupo** compara os participantes. **Todos veem os números de todos.**
 
 - **Ranking geral:** média das pontuações nas matérias que caem para todos os perfis, com o peso das questões de cada uma no edital; matéria não estudada conta 1000. As matérias específicas ficam fora porque cada perfil tem as suas.
-- **Por matéria:** a pontuação de cada um na matéria e, ao tocar nela, os acertos por assunto (o principal de cada questão), com as revisões.
+- **Por matéria**, agrupadas por perfil: a pontuação de cada um na matéria e, ao tocar nela, os acertos por assunto (o principal de cada questão), com as revisões.
 - **Empates e ausentes:** pontuações iguais, arredondadas, dividem a posição. Quem nunca respondeu nada não aparece para os outros. Quem só respondeu matérias específicas fica no fim do ranking geral, sem posição. No ranking de uma matéria entra só quem já respondeu questões dela.
 - **Questões respondidas:** respostas por semana (de segunda a domingo) e por mês, com as revisões. Não entram na pontuação.
 
@@ -26,7 +26,7 @@ Para abrir a página é preciso internet. Se a conexão cair com ela já aberta,
 
 ## Como contribuir
 
-Na aba **Contribuir** você inclui uma questão, corrige uma existente ou importa uma planilha CSV ([modelo](docs/modelo.csv)). Só são obrigatórios a disciplina, o enunciado, as alternativas e o gabarito.
+Na aba **Contribuir** você inclui uma questão, corrige uma existente ou importa uma planilha CSV ([modelo](docs/modelo.csv)). Só são obrigatórios a disciplina, o enunciado, as alternativas e o gabarito. As disciplinas têm os nomes dos quadros do edital. Como "Finanças" existe em dois perfis, na planilha escreva `financas-sup` (Supervisão do Sistema Financeiro Nacional) ou `financas-eco` (Política Econômica).
 
 - Marque "gabarito oficial" só se conferiu no gabarito definitivo da banca.
 - Formatação aceita no texto: `<b>`, `<i>`, `<u>`, `<sub>`, `<sup>`, `<code>` e `<pre>`.

@@ -108,6 +108,7 @@ article > .falta { margin-bottom: .75rem; }
 .vazio { margin: 3rem 0; text-align: center; color: var(--suave); }
 
 h2 { margin: 1.5rem 0 .5rem; font-size: 1.1rem; }
+h3 { margin: 1.2rem 0 0; font-size: .85rem; font-weight: 600; color: var(--suave); }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .55rem .4rem; border-bottom: 1px solid var(--linha); text-align: right; vertical-align: top; }
 th:first-child { padding-left: 0; text-align: left; font-weight: 400; }

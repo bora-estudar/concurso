@@ -131,7 +131,7 @@ async function conferir(q) {
 // ---------- Estado ----------
 
 let edital, u, questoes = new Map(), arquivoDe = new Map(), respostas = [], estado, problemas = [];
-const nomes = new Map();
+const nomes = new Map(); // de disciplinas e assuntos; nome que se repete no edital leva o perfil
 const filtros = JSON.parse(localStorage.getItem('filtros') ?? '{}');
 
 let carregadoEm = 0;
@@ -150,7 +150,10 @@ const dentro = () => !$('abas').hidden; // as telas só existem depois de tudo c
 
 async function abrir() {
   edital ??= await (await fetch('edital.json')).json();
-  for (const d of edital.disciplinas) for (const x of [d, ...d.assuntos]) nomes.set(x.id, x.nome);
+  for (const d of edital.disciplinas) {
+    for (const x of [d, ...d.assuntos]) nomes.set(x.id, x.nome);
+    if (edital.disciplinas.some((x) => x !== d && x.nome === d.nome)) nomes.set(d.id, `${d.nome} (perfil ${edital.perfis[d.perfis[0]]})`);
+  }
   u = await D.usuario();
   await recarregar();
 }
@@ -238,8 +241,11 @@ addEventListener('online', () => { tentarFaltas(); enviarAgora(); renovar(); });
 
 const MODOS = { recomendadas: 'Recomendadas', erradas: 'Que errei', todas: 'Todas, ao acaso' };
 
+const opcao = ([v, t]) => el('option', { value: v }, t);
+const opcoesPorPerfil = (disciplinas, rotulo) => N.porPerfil(edital, disciplinas).map((g) => el('optgroup', { label: g.nome }, ...g.disciplinas.map((d) => opcao([d.id, rotulo(d)]))));
+
 function seletor(rotulo, chave, opcoes) {
-  const s = el('select', {}, ...opcoes.map(([v, t]) => el('option', { value: v }, t)));
+  const s = el('select', {}, ...opcoes.map((o) => (Array.isArray(o) ? opcao(o) : o)));
   s.value = filtros[chave] ?? '';
   if (s.selectedIndex < 0) { s.selectedIndex = 0; filtros[chave] = s.value; }
   s.onchange = () => {
@@ -258,13 +264,13 @@ function painelFiltros(aberto) {
   const discs = edital.disciplinas.filter((d) => !filtros.perfil || d.perfis.includes(+filtros.perfil));
   const contar = (f) => N.filtrar(questoes, edital, { ...filtros, ...f }).length;
   const d = discs.find((x) => x.id === filtros.disciplina);
-  const resumo = [d?.nome ?? 'Todas as disciplinas', filtros.assunto && nomes.get(filtros.assunto), filtros.banca, MODOS[filtros.modo] ?? MODOS.recomendadas];
+  const resumo = [nomes.get(d?.id) ?? 'Todas as disciplinas', filtros.assunto && nomes.get(filtros.assunto), filtros.banca, MODOS[filtros.modo] ?? MODOS.recomendadas];
   return el('details', { className: 'filtros', open: aberto },
     el('summary', {}, resumo.filter(Boolean).join(' · ')),
     el('div', { className: 'campos' },
       seletor('Mostrar', 'modo', Object.entries(MODOS)),
       seletor('Perfil', 'perfil', [['', 'Todos os perfis'], ...Object.entries(edital.perfis)]),
-      seletor('Disciplina', 'disciplina', [['', 'Todas'], ...discs.map((x) => [x.id, `${x.nome} (${contar({ disciplina: x.id, assunto: '' })})`])]),
+      seletor('Disciplina', 'disciplina', [['', 'Todas'], ...opcoesPorPerfil(discs, (x) => `${x.nome} (${contar({ disciplina: x.id, assunto: '' })})`)]),
       d && seletor('Assunto', 'assunto', [['', 'Todos'], ...d.assuntos.map((a) => [a.id, `${a.nome} (${contar({ assunto: a.id })})`])]),
       seletor('Banca', 'banca', [['', 'Todas'], ...[...new Set([...questoes.values()].map((q) => q.banca).filter(Boolean))].sort().map((b) => [b, b])]),
     ));
@@ -397,7 +403,7 @@ function grupo() {
       el('h2', {}, 'Questões respondidas'), ...volume(pessoas),
       el('h2', {}, 'Por matéria'),
       el('p', { className: 'meta' }, 'Toque na matéria para ver os acertos por assunto.'),
-      ...materias.map((d) => materia(d, pessoas)),
+      ...N.porPerfil(edital, materias).flatMap((g) => [el('h3', {}, g.nome), ...g.disciplinas.map((d) => materia(d, pessoas))]),
       el('p', { className: 'meta' }, `Todos começam em ${N.ELO.inicial}. Acertar uma questão difícil vale mais que uma fácil. Só a primeira resposta a cada questão muda a pontuação.`),
     ] : [el('p', { className: 'vazio' }, 'Responda algumas questões e os rankings aparecem aqui.')]));
 }
@@ -562,15 +568,15 @@ function semGabarito() {
 function formulario(q) {
   const campo = (rotulo, nome, props = {}) => el('label', {}, rotulo, el(props.rows ? 'textarea' : 'input', { name: nome, ...props, value: String(q?.[nome] ?? '') }));
   const escolha = (rotulo, nome, opcoes, valor) => {
-    const s = el('select', { name: nome }, ...opcoes.map(([v, t]) => el('option', { value: v }, t)));
+    const s = el('select', { name: nome }, ...opcoes.map((o) => (Array.isArray(o) ? opcao(o) : o)));
     s.value = valor;
     return el('label', {}, rotulo, s);
   };
   const principal = q?.assuntos[0] ?? '';
   const assuntos = (d) => [['', 'Não sei ainda'], ...(edital.disciplinas.find((x) => x.id === d)?.assuntos ?? []).map((a) => [a.id, a.nome])];
-  const disc = escolha('Disciplina', 'disciplina', edital.disciplinas.map((d) => [d.id, d.nome]), N.disciplinaDe(principal) || edital.disciplinas[0].id);
+  const disc = escolha('Disciplina', 'disciplina', opcoesPorPerfil(edital.disciplinas, (d) => d.nome), N.disciplinaDe(principal) || edital.disciplinas[0].id);
   const ass = escolha('Assunto do edital', 'assunto', assuntos(disc.lastChild.value), principal.includes('.') ? principal : '');
-  disc.lastChild.onchange = () => ass.lastChild.replaceChildren(...assuntos(disc.lastChild.value).map(([v, t]) => el('option', { value: v }, t)));
+  disc.lastChild.onchange = () => ass.lastChild.replaceChildren(...assuntos(disc.lastChild.value).map(opcao));
   const aviso = el('p', { className: 'aviso', role: 'alert', hidden: true });
   const dizer = (t) => { aviso.hidden = false; aviso.textContent = t; };
   const oficial = el('input', { type: 'checkbox', name: 'gabarito_oficial', checked: q?.gabarito_oficial ?? false });

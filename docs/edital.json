@@ -3,7 +3,7 @@
  "banca": "FGV",
  "prova": "2027-04-11",
  "perfis": {
-  "1": "Supervisão",
+  "1": "Supervisão do Sistema Financeiro Nacional",
   "2": "Política Econômica",
   "3": "Inteligência de Dados",
   "4": "Segurança Cibernética"
@@ -248,7 +248,7 @@
   },
   {
    "id": "supervisao",
-   "nome": "Supervisão do SFN e do SPB",
+   "nome": "Supervisão do sistema financeiro nacional e do sistema de pagamentos brasileiro",
    "perfis": [
     1
    ],
@@ -386,42 +386,42 @@
     },
     {
      "id": "direito.13",
-     "nome": "Comercial: Sociedades por ações (Lei nº 6.404, de 15 de dezembro de 1976)",
+     "nome": "Comercial e Empresarial: Sociedades por ações (Lei nº 6.404, de 15 de dezembro de 1976)",
      "texto": "1. Sociedades por ações (Lei nº 6.404, de 15 de dezembro de 1976): companhia aberta e fechada. Constituição. Objeto. Capital social. Acionistas: Direitos e deveres. Acordos de acionistas. Assembleias Gerais. Administração. Governança corporativa e risco. Conselho Fiscal. Operações de reorganização societária: transformação, incorporação, fusão, cisão. Sociedades controladoras, controladas e coligadas. Subsidiária integral. Dissolução e liquidação das sociedades anônimas."
     },
     {
      "id": "direito.14",
-     "nome": "Comercial: Mercado de Capitais e Comissão de Valores (Leis nº 4.728/1965 e Lei nº 6.385/1976)",
+     "nome": "Comercial e Empresarial: Mercado de Capitais e Comissão de Valores (Leis nº 4.728/1965 e Lei nº 6.385/1976)",
      "texto": "2. Mercado de Capitais e Comissão de Valores (Leis nº 4.728/1965 e Lei nº 6.385/1976):"
     },
     {
      "id": "direito.15",
-     "nome": "Comercial: Sociedades limitadas (Lei nº 10.406, 10 de janeiro de 2002 – Código Civil)",
+     "nome": "Comercial e Empresarial: Sociedades limitadas (Lei nº 10.406, 10 de janeiro de 2002 – Código Civil)",
      "texto": "3. Sociedades limitadas (Lei nº 10.406, 10 de janeiro de 2002 – Código Civil). Conceito. Regime Jurídico. Contrato. Sócios. Capital. Quotas. Administração. Deliberações. Aumento e redução do capital. Dissolução, liquidação e extinção. Sociedades cooperativas: características e regime jurídico (Lei nº 5.764, de 16 de dezembro de 1971). Direitos e deveres dos sócios. Órgãos sociais. Dissolução e liquidação. Ato cooperativo."
     },
     {
      "id": "direito.16",
-     "nome": "Comercial: Falência, recuperação judicial e extrajudicial",
+     "nome": "Comercial e Empresarial: Falência, recuperação judicial e extrajudicial",
      "texto": "4. Falência, recuperação judicial e extrajudicial: normas gerais, princípios e disposições da Lei nº 11.101, de 9 de fevereiro de 2005."
     },
     {
      "id": "direito.17",
-     "nome": "Comercial: Regimes especiais de intervenção e liquidação em Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: intervenção, liquidação extrajudicial, administração especial temporária",
+     "nome": "Comercial e Empresarial: Regimes especiais de intervenção e liquidação em Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: intervenção, liquidação extrajudicial, administração especial temporária",
      "texto": "5. Regimes especiais de intervenção e liquidação em Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: intervenção, liquidação extrajudicial, administração especial temporária. 5.1 Responsabilidade de administradores e de controladores de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central."
     },
     {
      "id": "direito.18",
-     "nome": "Comercial: Títulos de crédito",
+     "nome": "Comercial e Empresarial: Títulos de crédito",
      "texto": "6. Títulos de crédito. Conceito, Princípios. Características. Classificações. Títulos escriturais ou eletrônicos. Emissão. Circulação. Protesto. Sistema eletrônico de escrituração. Agente escriturador. Atribuições. Competência do BCB. Saque, endosso, aval, aceite, ação cambial, protesto, prescrição. Letra de câmbio, nota promissória, cheque, duplicata cartular (Lei nº 5.474/68) e virtual (Lei nº 13.775/2018). Títulos de crédito rural. Cédula de Crédito Bancário e títulos de crédito imobiliário (Lei nº 10.931, de 2 de agosto de 2004). Letra Financeira (arts. 37 a 43 da Lei nº 12.249, de 11 de junho de 2010). Letra imobiliária garantida – LIG (arts. 63 a 95 da Lei nº 13.097, de 19 de janeiro de 2015). Títulos de financiamento da atividade econômica (notas e cédulas de crédito industrial, comercial, à exportação, conhecimento de depósito e warrant, cédula de produto rural, títulos de crédito do agronegócio – Lei nº 11.076/2004 e suas alterações)."
     },
     {
      "id": "direito.19",
-     "nome": "Comercial: Valores mobiliários (ações, debêntures, nota comercial e nota promissória para distribuição pública, bônus de subscrição)",
+     "nome": "Comercial e Empresarial: Valores mobiliários (ações, debêntures, nota comercial e nota promissória para distribuição pública, bônus de subscrição)",
      "texto": "7. Valores mobiliários (ações, debêntures, nota comercial e nota promissória para distribuição pública, bônus de subscrição). Derivativos (Lei nº 12.543, de 8 de dezembro de 2011)."
     },
     {
      "id": "direito.20",
-     "nome": "Comercial: Responsabilidade civil das sociedades em geral e das Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central",
+     "nome": "Comercial e Empresarial: Responsabilidade civil das sociedades em geral e das Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central",
      "texto": "8. Responsabilidade civil das sociedades em geral e das Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central. Penal:"
     },
     {
@@ -513,7 +513,7 @@
   },
   {
    "id": "financas-sup",
-   "nome": "Finanças (Supervisão)",
+   "nome": "Finanças",
    "perfis": [
     1
    ],
@@ -703,7 +703,7 @@
   },
   {
    "id": "financas-eco",
-   "nome": "Finanças (Política Econômica)",
+   "nome": "Finanças",
    "perfis": [
     2
    ],

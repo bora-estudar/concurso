@@ -198,14 +198,17 @@ test('importação: nomes do edital e nomes que existem em mais de um perfil', (
   for (const [nome, id] of [['Supervisão do Sistema Financeiro Nacional e do Sistema de Pagamentos Brasileiro', 'supervisao'], ['Direito Administrativo', 'direito'], ['Direito Penal', 'direito'], ['Matemática', 'rlm']]) {
     assert.equal(ler(nome).boas[0]?.assuntos[0], id, nome);
   }
-  for (const [nome, ...opcoes] of [['Finanças', 'Finanças (Supervisão)', 'Finanças (Política Econômica)'], ['Estatística', 'Estatística e Econometria', 'Probabilidade, estatística, econometria e inferência']]) {
+  for (const [nome, ...opcoes] of [['Finanças', 'financas-sup', 'financas-eco'], ['Estatística', 'econometria', 'dados-estatistica']]) {
     const { boas, recusadas } = ler(nome);
     assert.equal(boas.length, 0);
     for (const o of opcoes) {
-      assert.ok(recusadas[0].motivo.includes(`"${o}"`), recusadas[0].motivo);
-      assert.equal(ler(o).boas.length, 1, o); // o que a mensagem manda escrever é aceito
+      assert.ok(recusadas[0].motivo.includes(`${o} (`), recusadas[0].motivo);
+      assert.equal(ler(o).boas[0]?.assuntos[0], o); // o que a mensagem manda escrever é aceito
     }
   }
+  const comAssunto = (a) => N.importarCSV(`disciplina;assunto;enunciado;A;B;gabarito\nFinanças;${a};Oi?;x;y;A\n`, edital, [], 'ana');
+  assert.equal(comAssunto('Instrumentos financeiros').boas[0].assuntos[0], 'financas-sup.1'); // só um perfil tem esse assunto
+  for (const a of ['', '1', '15']) assert.match(comAssunto(a).recusadas[0].motivo, /mais de um perfil/); // 15 só existe em um, mas o número não basta
   assert.match(ler('constructor').recusadas[0].motivo, /não está no edital/);
 });
 
@@ -285,6 +288,14 @@ test('o modelo de planilha é importável', () => {
   const t = readFileSync(new URL('../docs/modelo.csv', import.meta.url), 'utf8');
   const { boas, recusadas } = N.importarCSV(t, edital, [], 'ana');
   assert.deepEqual([boas.length, recusadas.length, boas[0].assuntos[0]], [1, 0, 'rlm.4']);
+});
+
+test('edital: nomes do quadro, e as disciplinas de mesmo nome ficam em perfis diferentes', () => {
+  const grupos = N.porPerfil(edital, edital.disciplinas);
+  assert.deepEqual(grupos.map((g) => g.nome), ['Todos os perfis', 'Supervisão do Sistema Financeiro Nacional', 'Política Econômica', 'Inteligência de Dados', 'Segurança Cibernética']);
+  assert.equal(grupos.flatMap((g) => g.disciplinas).length, edital.disciplinas.length);
+  for (const g of grupos) assert.equal(new Set(g.disciplinas.map((d) => d.nome)).size, g.disciplinas.length);
+  assert.deepEqual(edital.disciplinas.filter((d) => d.nome === 'Finanças').map((d) => d.id), ['financas-sup', 'financas-eco']);
 });
 
 test('edital: 90 questões por perfil e assuntos sem id repetido', () => {
