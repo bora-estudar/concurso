@@ -12,5 +12,7 @@
 !*.svg
 !*.csv
 !*.py
+# Só as fontes das fórmulas: não há versão em texto.
+!docs/katex/fonts/*.woff2
 # As questões ficam em outro repositório, privado.
 /dados/
