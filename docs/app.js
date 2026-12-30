@@ -85,8 +85,10 @@ function figura({ nome, descricao }) {
         return el('img', { alt: descricao || 'Figura sem descrição', width: largura, height: altura, onload: livre, onerror: () => { livre(); faltou('o arquivo está danificado'); }, src });
       };
       empurrou();
-      lugar.replaceChildren(el('button', { type: 'button', ariaLabel: 'Ampliar a figura: ' + (descricao || 'sem descrição'),
-        onclick: (e) => { e.stopPropagation(); ampliar(criar(), largura); } }, criar()));
+      const ver = (e) => { e.stopPropagation(); ampliar(criar(), largura); };
+      // Na alternativa, tocar na figura responde, como no resto dela; ampliar é o botão no canto.
+      if (lugar.closest('.alt')) lugar.replaceChildren(criar(), el('button', { className: 'ampliar', type: 'button', ariaLabel: 'Ampliar a figura', onclick: ver }));
+      else lugar.replaceChildren(el('button', { type: 'button', ariaLabel: 'Ampliar a figura: ' + (descricao || 'sem descrição'), onclick: ver }, criar()));
     } catch (e) { faltou(e.message.replace(/\.$/, '')); }
   };
   mostrar();
@@ -130,8 +132,12 @@ async function desenharFormulas(onde) {
     return onde.prepend(aviso);
   }
   empurrou();
+  let soma = 0;
   for (const f of lista) {
-    try { k.render(f.tex, f, { ...OPCOES, displayMode: f.bloco }); } catch { f.textContent = f.fonte; f.classList.add('invalida'); continue; }
+    try {
+      if (N.problemaDaFormula(f.tex, soma += f.tex.length)) throw 0;
+      k.render(f.tex, f, { ...OPCOES, displayMode: f.bloco });
+    } catch { f.textContent = f.fonte; f.classList.add('invalida'); }
   }
   medir(onde);
 }
@@ -139,11 +145,13 @@ async function desenharFormulas(onde) {
 // Fórmula no meio da frase quebra entre os termos. Se um termo sozinho não couber, ela vai para uma linha própria, que rola.
 // O que rola avisa que continua: em celular a barra de rolagem não aparece, e o corte passaria por fim do texto.
 function medir(onde) {
-  for (const f of onde.querySelectorAll('.formula:not(.bloco, .invalida)')) {
-    const caixa = f.closest('table') ? null : f.closest('div');
-    if (caixa) f.classList.toggle('larga', [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > caixa.clientWidth));
-  }
-  for (const c of onde.querySelectorAll('.tabela, .desenho, .formula.bloco, .formula.larga')) c.classList.toggle('rola', c.scrollWidth > c.clientWidth + 1);
+  // Primeiro lê tudo, depois muda: alternar os dois refaz o cálculo da página a cada fórmula.
+  const marcarTodos = (seletor, classe, teste) => [...onde.querySelectorAll(seletor)].map((e) => [e, teste(e)]).forEach(([e, sim]) => e.classList.toggle(classe, sim));
+  marcarTodos('.formula:not(.bloco, .invalida)', 'larga', (f) => {
+    const cabe = f.closest('div')?.clientWidth;
+    return !f.closest('table') && [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > cabe);
+  });
+  marcarTodos('.tabela, .desenho, .formula.bloco, .formula.larga', 'rola', (c) => c.scrollWidth > c.clientWidth + 1);
 }
 const larguras = new ResizeObserver((caixas) => requestAnimationFrame(() => caixas.forEach((c) => medir(c.target))));
 document.fonts.addEventListener('loadingdone', () => medir(tela)); // as fontes das fórmulas chegam depois e mudam as larguras
@@ -156,7 +164,11 @@ async function conferir(q) {
   if (formulas.length) {
     try {
       const k = await abrirKatex();
-      for (const f of formulas) try { k.renderToString(f.tex, { ...OPCOES, displayMode: f.bloco }); } catch { lista.push(`fórmula com erro: ${f.fonte.slice(0, 80)}`); }
+      let soma = 0;
+      for (const f of formulas) {
+        const problema = N.problemaDaFormula(f.tex, soma += f.tex.length);
+        try { if (!problema) k.renderToString(f.tex, { ...OPCOES, displayMode: f.bloco }); else throw 0; } catch { lista.push(`fórmula com erro${problema && ` (${problema})`}: ${f.fonte.slice(0, 80)}`); }
+      }
     } catch { lista.push('as fórmulas não puderam ser conferidas agora'); }
   }
   return [...new Set(lista)];
@@ -638,9 +650,9 @@ function formulario(q) {
   };
   const ver = async (form) => {
     const nova = montar(form), notas = await conferir(nova);
-    previa.replaceChildren(notas.length ? el('p', { className: 'aviso' }, `Confira: ${notas.join('; ')}.`) : '', cartao(nova, () => {}),
-      nova.comentario ? texto(nova.comentario) : '');
-    desenharFormulas(previa);
+    const comentario = texto(nova.comentario);
+    previa.replaceChildren(notas.length ? el('p', { className: 'aviso' }, `Confira: ${notas.join('; ')}.`) : '', cartao(nova, () => {}), comentario);
+    desenharFormulas(comentario);
   };
 
   return el('form', { onsubmit: async (e) => {

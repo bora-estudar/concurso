@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import * as N from '../docs/nucleo.js';
 
 const edital = JSON.parse(readFileSync(new URL('../docs/edital.json', import.meta.url)));
@@ -251,6 +252,26 @@ test('texto: tabela com e sem cabeçalho, com | em fórmula, código e escape', 
   assert.equal(ver('<tabela></tabela>'), '{tabela:[]}');
 });
 
+test('fórmula: macros, comandos com conteúdo externo e exageros não chegam ao KaTeX', () => {
+  for (const c of ['\\def', '\\edef', '\\gdef', '\\xdef', '\\let', '\\futurelet', '\\global', '\\globallet', '\\globallong', '\\globalfuture', '\\long', '\\newcommand', '\\renewcommand', '\\providecommand',
+    '\\href', '\\url', '\\includegraphics', '\\htmlClass', '\\htmlId', '\\htmlStyle', '\\htmlData', '\\html@mathml', '\\@firstoftwo']) assert.match(N.problemaDaFormula(`x${c}{a}{b}`), /não é aceito/, c);
+  for (const boa of [String.raw`\left( \frac{1}{2} \right)`, String.raw`a \\def b`, String.raw`\leq \longrightarrow \delta \text{url}`, '{'.repeat(20) + '}'.repeat(20), '{x}'.repeat(300)]) assert.equal(N.problemaDaFormula(boa), '', boa);
+  assert.match(N.problemaDaFormula('{'.repeat(21)), /níveis/);
+  assert.match(N.problemaDaFormula(String.raw`\left(`.repeat(21)), /níveis/);
+  assert.match(N.problemaDaFormula('x'.repeat(1001)), /1000 caracteres/);
+  assert.match(N.problemaDaFormula('x', 6001), /6000 caracteres/);
+});
+
+test('fórmula: a que passa na conferência é desenhada depressa, mesmo a pior', () => {
+  const k = createRequire(import.meta.url)('../docs/katex/katex.min.js');
+  assert.match(k.renderToString('x'), /katex/);
+  const def = String.raw`\def\a{${'x'.repeat(600)}}` + String.raw`\a`.repeat(100);
+  const uma = (tex) => { if (!N.problemaDaFormula(tex)) try { k.renderToString(tex, { strict: 'ignore', maxSize: 20, maxExpand: 1000 }); } catch { /* inválida: vira texto */ } };
+  const t0 = performance.now();
+  for (const tex of [def, String.raw`\LaTeX`.repeat(166), String.raw`\vec x`.repeat(166), String.raw`\rm`.repeat(333), '{'.repeat(1000), String.raw`\hat{`.repeat(20) + 'x' + '}^2'.repeat(20), 'x+'.repeat(500)]) uma(tex);
+  assert.ok(performance.now() - t0 < 3000);
+});
+
 test('texto malicioso e enorme não trava a leitura', () => {
   const t0 = performance.now();
   for (const p of ['\\(', '\\[', '<tabela>', '[[figura:', '[[figura:a|', '<b>', '</pre>', '\n', '\\', '<tabela>|', '[[figura:x]]\n']) N.partes(p.repeat(100_000));
@@ -279,13 +300,16 @@ test('impressão: fórmulas, figuras e tabelas', () => {
 });
 
 test('figura: mede o WebP e recusa outro tipo, animação, peso e lado grandes', () => {
-  const b = (tipo, ...resto) => { const x = new Uint8Array(40); x.set(new TextEncoder().encode('RIFF\x20\0\0\0WEBP' + tipo)); x.set(resto, 20); return x; };
+  const b = (tipo, ...resto) => { const x = new Uint8Array(40); x.set(new TextEncoder().encode('RIFF\x20\0\0\0WEBP' + tipo)); x.set(resto, 20); x[39] = 1; return x; };
   assert.deepEqual(N.medirFigura(b('VP8L', 0x2f, 0x2b, 0xc1, 0x31, 0)), { largura: 300, altura: 200 });
   assert.deepEqual(N.medirFigura(b('VP8X', 0, 0, 0, 0, 0x2b, 1, 0, 0xc7, 0, 0)), { largura: 300, altura: 200 });
   assert.deepEqual(N.medirFigura(b('VP8 ', 0, 0, 0, 0x9d, 1, 0x2a, 0x2c, 1, 0xc8, 0)), { largura: 300, altura: 200 });
   assert.throws(() => N.medirFigura(b('VP8X', 2, 0, 0, 0, 9, 0, 0, 9, 0, 0)), /animada/);
   assert.throws(() => N.medirFigura(b('VP8L', 0x2f, 255, 255, 255, 15)), /16384 × 16384/);
   assert.throws(() => N.medirFigura(b('VP8L', 0x2f, 0x2b, 0xc1, 0x31, 0).subarray(0, 39)), /incompleto/);
+  const vazia = b('VP8L', 0x2f, 0x2b, 0xc1, 0x31, 0);
+  vazia[39] = 0;
+  assert.throws(() => N.medirFigura(vazia), /danificado/);
   assert.throws(() => N.medirFigura(new Uint8Array(100_001)), /teto/);
   for (const ruim of [new Uint8Array(0), new Uint8Array(40), new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>')]) assert.throws(() => N.medirFigura(ruim), /não é uma imagem WebP/);
 });

@@ -60,9 +60,12 @@ pre, code { font: .92em/1.45 ui-monospace, monospace; }
 .linha { --fora: calc((var(--recuo, 0) + 2) * 1ch); display: block; position: relative; min-height: 1.45em; padding-left: var(--fora); text-indent: calc(-1 * var(--fora)); white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Uma marca por linha de continuação: a caixa começa na segunda linha e corta o que sobra. */
 .linha::before { content: "↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪"; content: "↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪" / ""; position: absolute; inset: 1.45em auto 0 calc(var(--recuo, 0) * 1ch); overflow: hidden; color: var(--suave); text-indent: 0; white-space: pre; }
-.rola::after { content: "deslize para ver mais →"; position: sticky; left: 0; display: block; padding-top: .3rem; font: .75rem/1.3 system-ui, sans-serif; color: var(--suave); text-align: right; white-space: nowrap; }
+.rola::after { content: "deslize para ver mais →"; content: "deslize para ver mais →" / ""; position: sticky; left: 0; display: block; padding-top: .3rem; font: .75rem/1.3 system-ui, sans-serif; color: var(--suave); text-align: right; white-space: nowrap; }
 
 .formula { white-space: normal; overflow-wrap: normal; }
+/* Corta o que uma fórmula desenha longe da própria caixa, por cima do texto vizinho. A folga é para acentos, integrais e limites largos. */
+.formula .katex-base { clip-path: inset(-.5em -1em); }
+main { overflow-x: clip; }
 .formula.bloco, .formula.larga { display: block; overflow: auto hidden; padding: .3rem 0; }
 .formula .katex-display { margin: .3rem 0; }
 .formula.invalida { font: .92em/1.45 ui-monospace, monospace; overflow-wrap: anywhere; }
@@ -72,6 +75,11 @@ pre, code { font: .92em/1.45 ui-monospace, monospace; }
 .tabela tr > th { font-weight: 600; color: inherit; }
 .figura { display: block; margin: .6rem 0; }
 .figura button { display: block; max-width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.alt .figura { position: relative; width: fit-content; max-width: 100%; }
+.figura .ampliar { position: absolute; top: 0; right: 0; width: 2.75rem; height: 2.75rem; color: #fff; background: linear-gradient(#333c, #333c) center / 1.75rem 1.75rem no-repeat; }
+.ampliar::before, .ampliar::after { content: ""; position: absolute; width: .5rem; height: .5rem; border: solid; }
+.ampliar::before { top: .85rem; right: .85rem; border-width: 2px 2px 0 0; }
+.ampliar::after { bottom: .85rem; left: .85rem; border-width: 0 0 2px 2px; }
 .figura img, #ampliada img { display: block; height: auto; padding: .4rem; background: #fff; border-radius: .4rem; }
 .figura img { max-width: 100%; }
 .falta { display: block; padding: .5rem .7rem; border: 1px dashed var(--suave); border-radius: .4rem; color: var(--suave); font-size: .85rem; white-space: normal; }

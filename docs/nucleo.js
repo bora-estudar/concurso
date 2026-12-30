@@ -299,6 +299,25 @@ function soltos(t) {
   return fora;
 }
 
+// O KaTeX limita quantas vezes uma macro é usada, não o tamanho do que ela gera: com macros, 800 caracteres travam a página. E os
+// comandos que carregam ou marcam coisas ele descarta junto com o conteúdo. Nos dois casos a fórmula aparece em LaTeX.
+const RECUSADOS = /^\\(?:.*@.*|[egx]?def|(?:re|provide)?(?:new)?command|let|futurelet|global(?:let|long|future)?|long|message|errmessage|show|href|url|includegraphics|html(?:Class|Id|Style|Data))$/;
+export const TAMANHO_FORMULA = 1000, TAMANHO_FORMULAS = 6000; // caracteres, em cada uma e em todas as da questão
+const NIVEIS = 20;
+
+// Devolve por que a fórmula não deve chegar ao KaTeX, ou ''. `soma`: caracteres das fórmulas da questão até esta, inclusive.
+export function problemaDaFormula(tex, soma = tex.length) {
+  if (tex.length > TAMANHO_FORMULA) return `tem mais de ${TAMANHO_FORMULA} caracteres`;
+  if (soma > TAMANHO_FORMULAS) return `as fórmulas da questão passam de ${TAMANHO_FORMULAS} caracteres`;
+  let nivel = 0;
+  for (const [p] of tex.matchAll(/\\(?:[a-zA-Z@]+|[^])|[{}]/g)) {
+    if (RECUSADOS.test(p)) return `o comando ${p} não é aceito`;
+    if (p === '{' || p === '\\left' || p === '\\begin') { if (++nivel > NIVEIS) return `tem mais de ${NIVEIS} níveis, um dentro do outro`; }
+    else if (p === '}' || p === '\\right' || p === '\\end') nivel--;
+  }
+  return '';
+}
+
 // O que não impede a questão de entrar, mas quem a escreve deve conferir.
 export function avisos(q) {
   const lista = [], resto = textosDe(q).flatMap(soltos);
@@ -321,6 +340,7 @@ export function medirFigura(b) {
   if (b.length < 30 || letras(0) !== 'RIFF' || letras(8) !== 'WEBP') throw new Error('o arquivo não é uma imagem WebP');
   // O navegador mostraria um arquivo cortado pela metade sem acusar erro.
   if ((dois(4) | b[6] << 16) + 8 > b.length) throw new Error('o arquivo está incompleto');
+  if (b.subarray(30).every((x) => !x)) throw new Error('o arquivo está danificado'); // só o começo foi gravado: o navegador mostraria um vazio
   const tipo = letras(12);
   const [largura, altura] = tipo === 'VP8 ' ? [dois(26) & 0x3fff, dois(28) & 0x3fff]
     : tipo === 'VP8L' ? [(dois(21) & 0x3fff) + 1, ((dois(22) >> 6 | b[24] << 10) & 0x3fff) + 1]

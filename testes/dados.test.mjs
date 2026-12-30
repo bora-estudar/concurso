@@ -134,6 +134,7 @@ function webp(largura, altura, bytes = 40) {
   const b = new Uint8Array(bytes), bits = (largura - 1) | (altura - 1) << 14;
   b.set(new TextEncoder().encode('RIFF\x20\0\0\0WEBPVP8L'));
   b.set([0x2f, bits & 255, bits >> 8 & 255, bits >> 16 & 255, bits >>> 24], 20);
+  b[bytes - 1] = 1;
   return b;
 }
 

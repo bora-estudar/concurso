@@ -35,9 +35,9 @@ Na aba **Contribuir** você inclui uma questão, corrige uma existente ou import
 
 ### Fórmula, tabela e figura
 
-Valem no texto de apoio, no enunciado, nas alternativas e na explicação. Dentro de `<pre>` e `<code>`, tudo é código: a linha que não cabe na tela continua na de baixo, com a marca ↪.
+Valem no texto de apoio, no enunciado, nas alternativas e na explicação. Dentro de `<pre>` e `<code>`, tudo é código: a linha que não cabe na tela continua na de baixo, com a marca ↪. Fora deles, `\(` e `\[` começam fórmula: expressão regular e caminho de arquivo com esses sinais vão em `<code>`.
 
-**Fórmula**, em LaTeX: `\(\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i\)` no meio da frase; `\[ … \]` numa linha só dela. O cifrão não marca fórmula, por causa de R$.
+**Fórmula**, em LaTeX: `\(\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i\)` no meio da frase; `\[ … \]` numa linha só dela. O cifrão não marca fórmula, por causa de R$. Não valem comandos que definem macros (`\def`, `\newcommand`…), links nem imagens; cada fórmula vai até 1000 caracteres, e as da questão somam até 6000.
 
 **Tabela**, uma fileira por linha e colunas separadas por `|`. A linha `---` diz que a primeira é o cabeçalho. Para escrever um `|` comum, use `\|`.
 
@@ -56,7 +56,7 @@ O arquivo fica em `figuras/exemplo-2026-12.webp`, no repositório privado, e nun
 
     cwebp -lossless -z 9 figura.png -o exemplo-2026-12.webp
 
-Se passar de 30 KB, acrescente `-resize 1000 0` (largura) ou, em fotos, troque `-lossless -z 9` por `-q 75`, e confira se continua legível.
+Se passar de 30 KB, acrescente `-resize 1000 0` (largura) ou, em fotos, troque `-lossless -z 9` por `-q 75`, e confira se continua legível. Tocar na figura a amplia; dentro de uma alternativa, o toque responde e quem amplia é o botão no canto.
 
 ## Abrir no próprio computador
 
