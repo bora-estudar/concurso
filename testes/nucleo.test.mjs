@@ -75,6 +75,50 @@ test('carimbo guarda o fuso e o mesmo instante; data sem fuso não vale', () => 
   for (const ruim of ['ontem', '2027-01-01', '2027-01-01T10:00:00', '2027-99-01T10:00:00Z', 5, null]) assert.equal(N.instante(ruim), null);
 });
 
+test('ranking por matéria: do maior ao menor, empate divide a posição, quem não respondeu fica no fim', () => {
+  const e = N.novoEstado();
+  for (const [u, elo] of [['duda', 990], ['caio', 1010.4], ['bia', 1009.6]]) e.pessoas.set(u + '|etica', { elo, respostas: 1, certas: 1 });
+  assert.deepEqual(N.rankingDisciplina(e, 'etica', ['ana', 'bia', 'caio', 'duda']),
+    [{ u: 'bia', pontos: 1010, posicao: 1 }, { u: 'caio', pontos: 1010, posicao: 1 }, { u: 'duda', pontos: 990, posicao: 3 }, { u: 'ana', pontos: null, posicao: null }]);
+});
+
+test('ranking geral: só matérias de todos os perfis, com o peso do edital', () => {
+  assert.deepEqual(N.comuns(edital).map((d) => [d.id, d.questoes]), [['portugues', 10], ['ingles', 8], ['rlm', 6], ['etica', 6]]);
+  const pt = questao(3, { assuntos: ['portugues.1'] }), mac = questao(4, { assuntos: ['macro.1'] });
+  // ana acerta português; bia acerta ética, que pesa menos; caio só estuda a matéria específica; duda não responde.
+  const e = N.calcular(mapa(q1, pt, mac), [r(pt, 'A', 0), r(pt, 'A', 6), r(q1, 'A', 0, 'bia'), r(mac, 'A', 0, 'bia'), r(mac, 'A', 0, 'caio')]);
+  const res = N.rankingGeral(e, edital, ['ana', 'bia', 'caio', 'duda']);
+  assert.deepEqual(res.map((i) => [i.u, i.pontos, i.posicao, i.respostas]),
+    [['ana', Math.round((10 * 1016 + 20 * 1000) / 30), 1, 2], ['bia', Math.round((6 * 1016 + 24 * 1000) / 30), 2, 2], ['caio', null, null, 1], ['duda', null, null, 0]]);
+});
+
+test('acertos por assunto: vale o assunto principal, e a soma dá o total da matéria', () => {
+  const dois = questao(3, { assuntos: ['etica.3', 'etica.2'] }), sem = questao(4, { assuntos: ['etica'] });
+  const e = N.calcular(mapa(q1, dois, sem), [r(q1, 'A', 0), r(q1, 'B', 1), r(dois, 'A', 0), r(sem, 'B', 0), r(q1, 'A', 0, 'bia')]);
+  assert.deepEqual([...e.assuntos].filter(([k]) => k.startsWith('ana|')).sort(),
+    [['ana|etica', { respostas: 1, certas: 0 }], ['ana|etica.2', { respostas: 2, certas: 1 }], ['ana|etica.3', { respostas: 1, certas: 1 }]]);
+  const { respostas, certas } = e.pessoas.get('ana|etica');
+  assert.deepEqual([respostas, certas], [4, 2]);
+});
+
+test('volume: semana de segunda a domingo e mês, pelo fuso gravado na resposta', () => {
+  const resp = (em, u = 'ana') => ({ u, q: q1.id, r: 'A', em });
+  const e = N.calcular(mapa(q1), [
+    resp('2027-01-03T23:59:00.000-03:00'), // domingo no aparelho, segunda em UTC
+    resp('2027-01-04T00:00:00.000-03:00'), // segunda
+    resp('2027-01-10T23:59:00.000-03:00'), resp('2027-01-10T12:00:00.000-03:00', 'bia'), // domingo da mesma semana
+    resp('2026-12-31T22:30:00.000-03:00'), // ainda dezembro
+    resp('2020-01-01T12:00:00.000-03:00'), resp('2027-02-15T12:00:00.000-03:00'), // fora da janela
+  ]);
+  const agora = Date.parse('2027-01-10T23:59:30-03:00'), pessoas = ['ana', 'bia', 'caio'];
+  const ver = (v) => [v.inicios.map((x) => new Date(x).toISOString().slice(0, 10)), Object.fromEntries(v.totais)];
+  assert.deepEqual(ver(N.volume(e, pessoas, 'semana', 3, agora, -180)),
+    [['2026-12-21', '2026-12-28', '2027-01-04'], { ana: [0, 2, 2], bia: [0, 0, 1], caio: [0, 0, 0] }]);
+  assert.deepEqual(ver(N.volume(e, pessoas, 'mes', 2, agora, -180)),
+    [['2026-12-01', '2027-01-01'], { ana: [1, 3], bia: [0, 1], caio: [0, 0] }]);
+  assert.equal(new Date(N.volume(e, pessoas, 'semana', 1, agora + 6e4, -180).inicios[0]).toISOString().slice(0, 10), '2027-01-11'); // vira à meia-noite
+});
+
 test('fila: vencidas primeiro, depois Elo mais próximo', () => {
   const q3 = questao(3), q4 = questao(4);
   const qs = mapa(q1, q2, q3, q4);

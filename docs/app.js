@@ -88,7 +88,7 @@ async function renovar() {
 
 function redesenhar() {
   const nome = telaAtual();
-  if (nome === 'desempenho') desempenho();
+  if (nome === 'grupo') grupo();
   if (nome !== 'estudar' || (atual && !aberta)) return;
   const mudou = !atual || JSON.stringify(atual) !== JSON.stringify(questoes.get(atual.id));
   if (mudou) estudar(tela.querySelector('.filtros')?.open); else barraDeEstudo();
@@ -270,24 +270,77 @@ document.addEventListener('keydown', (e) => {
   if (/^[A-E]$/.test(l)) responder(l);
 });
 
-// ---------- Desempenho ----------
+// ---------- Grupo ----------
 
-function desempenho() {
+const chamar = (p) => (p === u ? 'você' : p);
+const materiasAbertas = new Set(); // continuam abertas quando a tela é refeita
+let periodo = 'semana';
+
+function grupo() {
   barra.hidden = true;
-  const pessoas = [...new Set([u, ...respostas.map((r) => r.u).sort()])];
-  const discs = edital.disciplinas.filter((d) => !filtros.perfil || d.perfis.includes(+filtros.perfil));
+  const pessoas = [...new Set([u, ...respostas.map((r) => r.u)])].sort((a, b) => a.localeCompare(b));
   const minhas = [...estado.revisoes].filter(([k]) => k.startsWith(u + '|')).map(([, r]) => N.diasAte(r.vence));
-  const linhas = discs.map((d) => [d, pessoas.map((p) => estado.pessoas.get(p + '|' + d.id))]).filter(([, c]) => c.some(Boolean));
+  const materias = edital.disciplinas.filter((d) => pessoas.some((p) => estado.pessoas.has(p + '|' + d.id)));
   tela.replaceChildren(
-    el('h2', {}, 'Revisões'),
+    el('h2', {}, 'Suas revisões'),
     el('p', {}, `${minhas.filter((d) => d <= 0).length} para hoje · ${minhas.filter((d) => d > 0 && d <= 7).length} nos próximos 7 dias`),
-    el('h2', {}, 'Elo por disciplina'),
-    linhas.length ? el('div', { className: 'rolagem' }, el('table', {},
-      el('thead', {}, el('tr', {}, el('th', {}, ''), ...pessoas.map((p) => el('th', { scope: 'col' }, p === u ? 'você' : p)))),
-      el('tbody', {}, ...linhas.map(([d, cs]) => el('tr', {}, el('th', { scope: 'row' }, d.nome),
-        ...cs.map((c) => el('td', {}, ...(c ? [String(Math.round(c.elo)), el('small', {}, `${Math.round(100 * c.certas / c.respostas)}% de ${c.respostas}`)] : ['–']))))))))
-      : el('p', { className: 'vazio' }, 'Responda algumas questões e o quadro aparece aqui.'),
-    el('p', { className: 'meta' }, `Todos começam em ${N.ELO.inicial}. Acertar uma questão difícil vale mais que uma fácil. Só a primeira resposta a cada questão muda o Elo.`));
+    ...(materias.length ? [
+      el('h2', {}, 'Ranking geral'), rankingGeral(pessoas),
+      el('h2', {}, 'Questões respondidas'), ...volume(pessoas),
+      el('h2', {}, 'Por matéria'),
+      el('p', { className: 'meta' }, 'Toque na matéria para ver os acertos por assunto.'),
+      ...materias.map((d) => materia(d, pessoas)),
+      el('p', { className: 'meta' }, `Todos começam em ${N.ELO.inicial}. Acertar uma questão difícil vale mais que uma fácil. Só a primeira resposta a cada questão muda a pontuação.`),
+    ] : [el('p', { className: 'vazio' }, 'Responda algumas questões e os rankings aparecem aqui.')]));
+}
+
+function rankingGeral(pessoas) {
+  return el('div', {}, el('table', {},
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Pessoa'), el('th', { scope: 'col' }, 'Pontuação'), el('th', { scope: 'col' }, 'Respondidas'))),
+    el('tbody', {}, ...N.rankingGeral(estado, edital, pessoas).map((i) => el('tr', { className: i.u === u ? 'eu' : '' },
+      el('th', { scope: 'row' }, `${i.posicao ? i.posicao + 'º' : '–'} ${chamar(i.u)}`), el('td', {}, String(i.pontos ?? '–')), el('td', {}, String(i.respostas)))))),
+  el('p', { className: 'meta nota' }, `A pontuação é a média das matérias que caem para todos os perfis (${N.comuns(edital).map((d) => d.nome).join(', ')}), com o peso de cada uma na prova. Matéria não estudada conta ${N.ELO.inicial}. As respondidas somam todas as matérias, com as revisões.`));
+}
+
+function materia(d, pessoas) {
+  const acertos = (mapa, id) => el('tr', {}, ...pessoas.map((p) => {
+    const c = mapa.get(p + '|' + id);
+    return el('td', {}, ...(c ? [`${Math.round(100 * c.certas / c.respostas)}%`, el('small', {}, `de ${c.respostas}`)] : ['–']));
+  }));
+  const linha = (nome, mapa, id) => el('tbody', {}, el('tr', {}, el('th', { scope: 'rowgroup', colSpan: pessoas.length }, nome)), acertos(mapa, id));
+  const tem = (id) => pessoas.some((p) => estado.assuntos.has(p + '|' + id));
+  const vistos = d.assuntos.filter((a) => tem(a.id)), faltam = d.assuntos.length - vistos.length;
+  return el('details', { className: 'materia', open: materiasAbertas.has(d.id), ontoggle: (e) => { materiasAbertas[e.target.open ? 'add' : 'delete'](d.id); } },
+    el('summary', {}, d.nome, el('div', { className: 'ordem' }, ...N.rankingDisciplina(estado, d.id, pessoas).filter((i) => i.posicao).map((i) =>
+      el('span', { className: i.u === u ? 'eu' : '' }, `${i.posicao}º ${chamar(i.u)} `, el('b', {}, String(i.pontos)))))),
+    el('table', { className: 'colunas' },
+      el('thead', {}, el('tr', {}, ...pessoas.map((p) => el('th', { scope: 'col' }, chamar(p))))),
+      linha('Toda a matéria', estado.pessoas, d.id),
+      ...vistos.map((a) => linha(a.nome, estado.assuntos, a.id)),
+      tem(d.id) && linha('Questões sem assunto definido', estado.assuntos, d.id)),
+    faltam > 0 && el('p', { className: 'meta nota' }, `Assuntos do edital ainda sem respostas: ${faltam} de ${d.assuntos.length}.`));
+}
+
+// Um gráfico pequeno por pessoa, todos na mesma escala e com o número em cada barra: a cor não precisa dizer nada.
+const PERIODOS = { semana: ['Por semana', 8, { day: '2-digit', month: '2-digit' }], mes: ['Por mês', 6, { month: 'short' }] };
+function volume(pessoas) {
+  const lugarDoGrafico = el('div');
+  const botoes = Object.entries(PERIODOS).map(([tipo, [nome]]) => el('button', { type: 'button', value: tipo, onclick: () => mostrar(tipo) }, nome));
+  const mostrar = (tipo) => {
+    periodo = tipo;
+    for (const b of botoes) b.setAttribute('aria-pressed', b.value === tipo);
+    const [, quantos, formato] = PERIODOS[tipo];
+    const { inicios, totais } = N.volume(estado, pessoas, tipo, quantos);
+    const maior = Math.max(1, ...[...totais.values()].flat());
+    const data = (ms) => new Date(ms).toLocaleDateString('pt-BR', { ...formato, timeZone: 'UTC' }).replace('.', '');
+    lugarDoGrafico.replaceChildren(el('table', { className: 'colunas barras' },
+      el('thead', {}, el('tr', {}, ...inicios.map((ms, i) => el('th', { scope: 'col' }, i === quantos - 1 ? 'atual' : data(ms))))),
+      ...pessoas.map((p) => el('tbody', {}, el('tr', {}, el('th', { scope: 'rowgroup', colSpan: quantos }, chamar(p))),
+        el('tr', {}, ...totais.get(p).map((n) => el('td', {}, el('div', {}, String(n), el('i', { style: `height: ${n && Math.max(2, Math.round(48 * n / maior))}px` })))))))),
+    el('p', { className: 'meta nota' }, (tipo === 'semana' ? 'Semanas de segunda a domingo; a data é a da segunda-feira. ' : '') + 'Revisões também contam. O volume não entra na pontuação.'));
+  };
+  mostrar(periodo);
+  return [el('div', { className: 'escolha', role: 'group', ariaLabel: 'Período' }, ...botoes), lugarDoGrafico];
 }
 
 // ---------- Contribuir ----------
@@ -478,7 +531,7 @@ function comoConseguir() {
     el('a', { className: 'link', href: '#estudar' }, 'Voltar'));
 }
 
-const TELAS = { estudar: () => estudar(), desempenho, contribuir: () => { contribuir(corrigindo); corrigindo = null; } };
+const TELAS = { estudar: () => estudar(), grupo, contribuir: () => { contribuir(corrigindo); corrigindo = null; } };
 const telaAtual = () => (Object.hasOwn(TELAS, location.hash.slice(1)) ? location.hash.slice(1) : 'estudar');
 function navegar() {
   const nome = telaAtual();

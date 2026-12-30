@@ -22,18 +22,18 @@ export function instante(em) {
   const t = m && Date.parse(em);
   return t ? { t, fuso: m[1] ? (m[1] + '1') * (m[2] * 60 + +m[3]) : 0 } : null;
 }
-// Dias corridos entre dois momentos, pelo calendário do fuso. A revisão vence no dia, não na hora.
-export const diasAte = (ms, agora = Date.now(), fuso = fusoDe(agora)) => {
-  const dia = (x) => Math.floor((x + fuso * 6e4) / DIA);
-  return dia(ms) - dia(agora);
-};
+// Número do dia no calendário do fuso, contado desde 01/01/1970.
+export const diaDe = (ms, fuso) => Math.floor((ms + fuso * 6e4) / DIA);
+// Dias corridos entre dois momentos. A revisão vence no dia, não na hora.
+export const diasAte = (ms, agora = Date.now(), fuso = fusoDe(agora)) => diaDe(ms, fuso) - diaDe(agora, fuso);
 export const venceu = (rev, agora, fuso) => !!rev && diasAte(rev.vence, agora, fuso) <= 0;
 
 // ---------- Elo e repetição espaçada ----------
 
 export const esperado = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
 
-export const novoEstado = () => ({ pessoas: new Map(), questoes: new Map(), revisoes: new Map() });
+// pessoas: pontuação e acertos por disciplina; assuntos: acertos por assunto; dias: respostas por dia.
+export const novoEstado = () => ({ pessoas: new Map(), questoes: new Map(), revisoes: new Map(), assuntos: new Map(), dias: new Map() });
 
 export const eloPessoa = (e, u, d) => e.pessoas.get(chave(u, d))?.elo ?? ELO.inicial;
 export const eloQuestao = (e, id) => e.questoes.get(id) ?? ELO.inicial;
@@ -62,6 +62,14 @@ export function aplicar(estado, questoes, { u, q: id, r, em }) {
   if (certa) p.certas++;
   estado.pessoas.set(chave(u, d), p);
 
+  // O assunto é o principal da questão, para a soma dos assuntos dar o total da disciplina.
+  const a = estado.assuntos.get(chave(u, q.assuntos[0])) ?? { respostas: 0, certas: 0 };
+  a.respostas++;
+  if (certa) a.certas++;
+  estado.assuntos.set(chave(u, q.assuntos[0]), a);
+  const dia = chave(u, diaDe(t, fuso));
+  estado.dias.set(dia, (estado.dias.get(dia) ?? 0) + 1);
+
   let { intervalo, facilidade, vence } = rev ?? { ...REVISAO, vence: 0 };
   if (!certa) {
     intervalo = REVISAO.intervalo;
@@ -82,6 +90,52 @@ export function calcular(questoes, respostas) {
   const ordem = respostas.map((r) => ({ r, t: instante(r.em)?.t ?? 0 })).sort((a, b) => a.t - b.t || (a.r.u < b.r.u ? -1 : 1));
   for (const { r } of ordem) aplicar(estado, questoes, r);
   return estado;
+}
+
+// ---------- Grupo ----------
+
+// Da maior pontuação para a menor. Vale o número inteiro que aparece na tela: iguais dividem a posição (1, 1, 3) e ficam em
+// ordem alfabética. Quem ainda não respondeu vai para o fim, sem posição.
+function classificar(itens) {
+  const lista = itens.map((i) => ({ ...i, pontos: i.pontos === null ? null : Math.round(i.pontos) }))
+    .sort((a, b) => (b.pontos ?? -Infinity) - (a.pontos ?? -Infinity) || a.u.localeCompare(b.u));
+  for (const i of lista) i.posicao = i.pontos === null ? null : lista.findIndex((x) => x.pontos === i.pontos) + 1;
+  return lista;
+}
+
+export function rankingDisciplina(estado, d, pessoas) {
+  return classificar(pessoas.map((u) => ({ u, pontos: estado.pessoas.get(chave(u, d))?.elo ?? null })));
+}
+
+// Só as disciplinas de todos os perfis: a mesma régua para todo mundo.
+export const comuns = (edital) => edital.disciplinas.filter((d) => d.perfis.length === Object.keys(edital.perfis).length);
+
+// Média das pontuações nas disciplinas comuns, com o peso das questões no edital. `respostas` soma todas as disciplinas.
+export function rankingGeral(estado, edital, pessoas) {
+  const base = comuns(edital), peso = base.reduce((s, d) => s + d.questoes, 0);
+  return classificar(pessoas.map((u) => ({
+    u,
+    pontos: base.some((d) => estado.pessoas.has(chave(u, d.id))) ? base.reduce((s, d) => s + d.questoes * eloPessoa(estado, u, d.id), 0) / peso : null,
+    respostas: edital.disciplinas.reduce((s, d) => s + (estado.pessoas.get(chave(u, d.id))?.respostas ?? 0), 0),
+  })));
+}
+
+// Semanas (de segunda a domingo) e meses em números seguidos: o anterior é sempre n - 1. O dia 0 foi uma quinta-feira.
+const PERIODOS = {
+  semana: { de: (dia) => Math.floor((dia + 3) / 7), inicio: (n) => (n * 7 - 3) * DIA },
+  mes: { de: (dia) => { const x = new Date(dia * DIA); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }, inicio: (n) => Date.UTC(Math.floor(n / 12), n % 12) },
+};
+
+// Respostas de cada pessoa nos últimos `quantos` períodos; o último é o atual. `inicios` são datas à meia-noite UTC.
+export function volume(estado, pessoas, tipo, quantos, agora = Date.now(), fuso = fusoDe(agora)) {
+  const { de, inicio } = PERIODOS[tipo];
+  const primeiro = de(diaDe(agora, fuso)) - quantos + 1;
+  const totais = new Map(pessoas.map((u) => [u, Array(quantos).fill(0)]));
+  for (const [k, n] of estado.dias) {
+    const [u, dia] = k.split('|'), i = de(+dia) - primeiro;
+    if (i >= 0 && i < quantos && totais.has(u)) totais.get(u)[i] += n;
+  }
+  return { inicios: Array.from({ length: quantos }, (_, i) => inicio(primeiro + i)), totais };
 }
 
 // ---------- Escolha da próxima questão ----------

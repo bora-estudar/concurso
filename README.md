@@ -11,8 +11,14 @@ Questões para o concurso de Auditor do Banco Central (FGV, prova em 11/04/2027)
 **Recomendadas** mostra primeiro as revisões que venceram e depois as questões novas mais próximas do seu nível. **Que errei** repete as que você errou por último.
 
 - **Repetição espaçada:** acertou, a questão volta em 5 dias, depois 13, 33…; errou, volta em 2. A revisão aparece desde o começo do dia em que vence.
-- **Elo:** cada pessoa tem uma nota por disciplina e cada questão tem a sua. Todos começam em 1000. Só a primeira resposta a cada questão muda a nota.
-- O grupo vê as respostas e o Elo uns dos outros.
+- **Pontuação (Elo):** cada pessoa tem uma por matéria e cada questão tem a sua. Todos começam em 1000. Só a primeira resposta a cada questão muda a pontuação.
+
+A aba **Grupo** compara os participantes. **Todos veem os números de todos.**
+
+- **Ranking geral:** média das pontuações nas matérias que caem para todos os perfis, com o peso das questões de cada uma no edital; matéria não estudada conta 1000. As matérias específicas ficam fora porque cada perfil tem as suas.
+- **Por matéria:** a pontuação de cada um na matéria e, ao tocar nela, os acertos por assunto (o principal de cada questão), com as revisões.
+- **Empates e ausentes:** pontuações iguais, arredondadas, dividem a posição. Quem ainda não respondeu fica no fim do ranking geral, sem posição, e não aparece no da matéria.
+- **Questões respondidas:** respostas por semana (de segunda a domingo) e por mês, com as revisões. Não entram na pontuação.
 
 Para abrir a página é preciso internet. Se a conexão cair com ela já aberta, dá para continuar: as respostas ficam no aparelho e são enviadas quando a conexão volta.
 

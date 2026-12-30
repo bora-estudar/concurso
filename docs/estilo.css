@@ -87,12 +87,31 @@ pre { margin: .5rem 0; overflow-x: auto; white-space: pre; }
 .vazio { margin: 3rem 0; text-align: center; color: var(--suave); }
 
 h2 { margin: 1.5rem 0 .5rem; font-size: 1.1rem; }
-.rolagem { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .55rem .4rem; border-bottom: 1px solid var(--linha); text-align: right; vertical-align: top; }
 th:first-child { padding-left: 0; text-align: left; font-weight: 400; }
 thead th { color: var(--suave); font-weight: 400; }
 td small { display: block; white-space: nowrap; color: var(--suave); }
+:is(tbody, .colunas) th { overflow-wrap: anywhere; }
+.eu, .eu th:first-child { font-weight: 600; }
+.nota { margin-top: .6rem; }
+.materia { border-bottom: 1px solid var(--linha); }
+.materia summary { padding: .65rem 0; cursor: pointer; }
+.materia + .meta { margin-top: .75rem; }
+.ordem { display: flex; flex-wrap: wrap; gap: 0 .9rem; color: var(--suave); font-size: .9rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ordem b { font-weight: inherit; color: var(--tinta); }
+.colunas { table-layout: fixed; }
+.colunas :is(th, td) { padding: .3rem .3rem .3rem 0; text-align: left; }
+.colunas tbody th { padding: .55rem 0 0; border: 0; font-weight: 400; }
+.barras :is(th, td) { padding-right: 0; text-align: center; }
+.barras thead th { padding: .3rem 0; font-size: .75rem; border: 0; }
+.barras tbody th { text-align: left; }
+.barras td { padding: .2rem 0 0; font-size: .8rem; vertical-align: bottom; }
+.barras i { display: block; width: 60%; max-width: 1.5rem; margin: 0 auto; background: var(--suave); border-radius: .25rem .25rem 0 0; }
+.barras td:last-child i { background: var(--tinta); }
+.escolha { display: flex; gap: 1rem; }
+.escolha button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--suave); cursor: pointer; }
+.escolha [aria-pressed=true] { color: var(--tinta); font-weight: 600; text-decoration: underline; text-underline-offset: .3em; }
 .aviso { padding: .7rem .9rem; border: 1px solid var(--linha); border-radius: .6rem; background: var(--papel); }
 form { display: grid; gap: .8rem; }
 .marcar { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; color: var(--tinta); font-size: 1rem; }
