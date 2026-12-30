@@ -76,12 +76,13 @@ export async function carregar() {
     const m = caminho.match(RESPOSTAS);
     if (!m && !QUESTOES.test(caminho)) return;
     const texto = await conteudo(arvore.get(caminho));
-    if (m) respostas.push(...lerRespostas(texto, m[1]));
+    // Um a um: push(...lista) estoura a pilha com um arquivo muito grande.
+    if (m) for (const r of lerRespostas(texto, m[1])) respostas.push(r);
     else {
       try {
         const lista = JSON.parse(texto);
         if (!Array.isArray(lista)) throw 0;
-        questoes.push(...lista.map((q) => ({ q, caminho })));
+        for (const q of lista) questoes.push({ q, caminho });
       } catch { problemas.push(`${caminho}: não é uma lista JSON válida`); }
     }
   }));
