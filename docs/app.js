@@ -186,14 +186,14 @@ function responder(letra) {
   const dElo = Math.round(m.depois) - Math.round(m.antes);
   $('depois').replaceChildren(
     el('p', { className: 'elo' }, [
-      `Seu Elo em ${nomes.get(N.disciplinaDe(q.assuntos[0]))}: ${Math.round(m.depois)}${dElo ? ` (${dElo > 0 ? '+' : '−'}${Math.abs(dElo)})` : ''}`,
+      `Sua pontuação em ${nomes.get(N.disciplinaDe(q.assuntos[0]))}: ${Math.round(m.depois)}${dElo ? ` (${dElo > 0 ? '+' : '−'}${Math.abs(dElo)})` : ''}`,
       `questão ${Math.round(N.eloQuestao(estado, q.id))}`].join(' · ')),
     q.comentario ? el('details', { className: 'explicacao' }, el('summary', {}, 'Explicação'), texto(q.comentario)) : '',
     el('p', { className: 'meta' }, [q.assuntos.map((a) => nomes.get(a)).join('; '), q.prova, q.fonte, q.incluida_por && 'incluída por ' + q.incluida_por].filter(Boolean).join(' · ')),
     el('button', { className: 'link', type: 'button', onclick: () => { corrigindo = q; location.hash = 'contribuir'; } }, 'Corrigir esta questão'));
   barra.className = m.certa ? 'acertou' : 'errou';
   const botao = el('button', { className: 'botao', type: 'button', onclick: proxima }, 'Próxima');
-  mostrarBarra(el('p', { role: 'status' }, el('strong', {}, m.certa ? 'Certa' : `Errada. É a ${q.gabarito}`), `volta ${prazo(m.vence)}`), botao);
+  mostrarBarra(el('p', { role: 'status' }, el('strong', {}, m.certa ? 'Certa' : `Errada. É a ${q.gabarito}`)), botao);
   botao.focus({ preventScroll: true });
   agendarEnvio();
 }
