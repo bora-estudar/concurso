@@ -41,10 +41,21 @@ Uma sessão comum de agente roda como o usuário do computador e alcança tudo q
 
 A mudança chega aos outros só depois que uma pessoa lê o que mudou e envia, **fora** do isolamento. Não rode código novo do agente fora dele antes dessa leitura.
 
-    git log -p origin/main..main
-    git push
+O agente pode gravar na pasta `.git` do projeto e, com isso, falsear o que o Git mostra ali. Por isso, leia e envie por uma cópia que ele não alcança, criada uma vez, depois da primeira publicação:
 
-O `srt` ainda é uma prévia. Sessões abertas por outros programas, como o T3 Code, **não** passam por ele: use o comando abaixo no terminal. Para classificar ou revisar questões com IA, use uma tarefa separada, sem ferramentas, que receba o texto e devolva o resultado.
+    git clone --no-checkout URL-DO-CONCURSO ~/concurso-revisao
+
+A cada envio, de dentro de `~/concurso-revisao`, com o caminho do projeto no lugar de `PROJETO`:
+
+    git fetch origin && git fetch --no-tags PROJETO main && LESS=FX git diff --no-color --text origin/main FETCH_HEAD
+
+Leia até o fim. Se estiver tudo certo:
+
+    git push origin FETCH_HEAD:main
+
+Vai exatamente o que foi lido, mesmo que o agente mude algo nesse meio-tempo. `--text` mostra arquivos marcados como binários, e `LESS=FX` com `--no-color` impede que códigos de cor escondam texto.
+
+O `srt` ainda é uma prévia e declara precisar do Node.js 22.12 ou mais novo (versão 0.0.84). Sessões abertas por outros programas, como o T3 Code, **não** passam por ele: use o comando abaixo no terminal. Para classificar ou revisar questões com IA, use uma tarefa separada, sem ferramentas, que receba o texto e devolva o resultado.
 
 **Debian:** precisa de `bubblewrap`, `socat` e `ripgrep`. **Windows:** os amigos não precisam de agente. Se alguém quiser, rode no WSL2, com o projeto dentro do WSL e as mesmas regras; no WSL, acrescente `/mnt` à lista negada (já está) para esconder os discos do Windows.
 
@@ -66,7 +77,7 @@ Para usar, na pasta do projeto:
 ### Publicação
 
 1. Criar uma organização gratuita no GitHub, exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
-2. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono.
+2. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono. Em "Member privileges", desmarcar tudo em "Repository creation" e em "Pages creation": todos os sites da organização têm o mesmo endereço de base e dividem o armazenamento do navegador, então a página de um membro poderia ler as chaves guardadas por este site.
 3. Criar `concurso-dados`, **privado**, com o conteúdo de `dados/`, no ramo `main`, e desligar o Actions nele. Convidar os três amigos como membros, com permissão Write só nele.
 4. Em `docs/dados.js`, trocar `DEFINIR-ORGANIZACAO` pelo nome da organização.
 5. Criar `concurso`, **público** (exigência do Pages gratuito), só com o código. Só o dono envia; os amigos sugerem por pull request. Ativar uma regra em `main` contra apagar e reescrever o histórico. O nome e o e-mail gravados nos commits ficam públicos; se não quiser, use o e-mail privado do GitHub e recrie os commits antes do primeiro envio.
@@ -75,21 +86,21 @@ Para usar, na pasta do projeto:
 
 ### Entrada de cada pessoa
 
-1. Aceitar o convite da organização.
-2. Abrir este endereço, com o nome da organização no lugar de `ORG`:
-   `https://github.com/settings/personal-access-tokens/new?name=concurso&target_name=ORG&contents=write&expires_in=130`
-3. Em "Repository access", escolher "Only select repositories" e só `concurso-dados`. Gerar a chave, esperar a aprovação do dono e colar no site. A chave é como uma senha: não envie a ninguém.
+Aceitar o convite da organização e seguir o passo a passo da tela de entrada do site, em "Como conseguir a minha chave" (dá para mandar o link direto: o endereço do site com `#chave` no fim). A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
 
 Perdeu o celular? Apague a chave em Settings > Developer settings e crie outra.
 
 ### Cópia de segurança
 
-Uma vez por semana, no computador de alguém. Cada execução cria um arquivo novo e completo, então uma cópia ruim não substitui a anterior:
+Uma vez por semana, no computador de alguém. Cada execução baixa tudo de novo e cria um arquivo completo, então uma cópia ruim não substitui a anterior; se algum passo falhar, nenhum arquivo é criado:
 
-    git clone --mirror URL-DO-CONCURSO-DADOS /tmp/copia-concurso
-    git -C /tmp/copia-concurso bundle create ~/copia-concurso-$(date +%F).bundle --all
-    gio trash /tmp/copia-concurso
+    pasta=$(mktemp -d) &&
+    git clone --mirror URL-DO-CONCURSO-DADOS "$pasta/dados" &&
+    git -C "$pasta/dados" bundle create ~/copia-concurso-$(date +%F-%H%M).bundle --all &&
+    echo "Cópia pronta"
+
+A pasta temporária fica em `/tmp` e some quando o computador reinicia. Para recuperar: `git clone -b main ARQUIVO.bundle`.
 
 ## Fontes conferidas em 30/12/2026
 
-[Planos do GitHub](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) · [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [chaves restritas](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [regras de ramo](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) · [limites da API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) · [preços do Tailscale](https://tailscale.com/pricing) · [regras de acesso do Tailscale](https://tailscale.com/docs/features/access-control/acls) · [isolamento do Claude Code](https://code.claude.com/docs/en/sandbox-environments)
+[Planos do GitHub](https://docs.github.com/en/get-started/learning-about-github/githubs-plans) · [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [chaves restritas](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [criação de repositórios](https://docs.github.com/en/organizations/managing-organization-settings/restricting-repository-creation-in-your-organization) · [publicação de Pages](https://docs.github.com/en/organizations/managing-organization-settings/managing-the-publication-of-github-pages-sites-for-your-organization) · [regras de ramo](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) · [limites da API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) · [preços do Tailscale](https://tailscale.com/pricing) · [regras de acesso do Tailscale](https://tailscale.com/docs/features/access-control/acls) · [isolamento do Claude Code](https://code.claude.com/docs/en/sandbox-environments)

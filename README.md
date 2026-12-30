@@ -5,16 +5,16 @@ Questões para o concurso de Auditor do Banco Central (FGV, prova em 11/04/2027)
 ## Como usar
 
 1. Abra o endereço do site no celular ou no computador (Linux ou Windows). Não precisa instalar nada.
-2. Na primeira vez, cole sua chave de acesso. O passo a passo está em [SEGURANCA.md](SEGURANCA.md#entrada-de-cada-pessoa).
-3. No celular, use "Adicionar à tela inicial" e abra sempre pelo ícone.
+2. No celular, use "Adicionar à tela inicial" e, daí em diante, abra sempre pelo ícone. Faça isso antes de colar a chave: no iPhone, o ícone não aproveita o que foi colado no Safari.
+3. Na primeira vez, cole sua chave de acesso. O link "Como conseguir a minha chave", na própria tela, mostra o passo a passo.
 
 **Recomendadas** mostra primeiro as revisões que venceram e depois as questões novas mais próximas do seu nível. **Que errei** repete as que você errou por último.
 
-- **Repetição espaçada:** acertou, a questão volta em 5 dias, depois 13, 33…; errou, volta em 2.
+- **Repetição espaçada:** acertou, a questão volta em 5 dias, depois 13, 33…; errou, volta em 2. A revisão aparece desde o começo do dia em que vence.
 - **Elo:** cada pessoa tem uma nota por disciplina e cada questão tem a sua. Todos começam em 1000. Só a primeira resposta a cada questão muda a nota.
 - O grupo vê as respostas e o Elo uns dos outros.
 
-Sem internet, as respostas ficam no aparelho e são enviadas quando a conexão volta.
+Para abrir a página é preciso internet. Se a conexão cair com ela já aberta, dá para continuar: as respostas ficam no aparelho e são enviadas quando a conexão volta.
 
 ## Como contribuir
 
