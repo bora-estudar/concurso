@@ -35,7 +35,7 @@ Na aba **Contribuir** você inclui uma questão, corrige uma existente ou import
 
 ### Fórmula, tabela e figura
 
-Valem no texto de apoio, no enunciado, nas alternativas e na explicação. Dentro de `<pre>` e `<code>`, tudo é código.
+Valem no texto de apoio, no enunciado, nas alternativas e na explicação. Dentro de `<pre>` e `<code>`, tudo é código: a linha que não cabe na tela continua na de baixo, com a marca ↪.
 
 **Fórmula**, em LaTeX: `\(\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i\)` no meio da frase; `\[ … \]` numa linha só dela. O cifrão não marca fórmula, por causa de R$.
 

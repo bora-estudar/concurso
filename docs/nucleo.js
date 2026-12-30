@@ -227,7 +227,8 @@ const EM_TEXTO = new RegExp([MARCA,
   String.raw`<tabela>(?<tabela>(?:(?!<tabela>)[^]){0,20000}?)</tabela>`].join('|'), 'g');
 
 // Devolve a sequência de partes: {tipo: 'texto' | 'abre' | 'fecha' | 'formula' | 'figura' | 'tabela', …}. Cada 'abre' de
-// marca tem no máximo um 'fecha', na ordem certa, e há até 8 marcas uma dentro da outra.
+// marca tem no máximo um 'fecha', na ordem certa, e há até 8 marcas uma dentro da outra. `codigo`: 'linhas' em <pre> e em <code>
+// de várias linhas; 'desenho' se há traços de tabela desenhada, que não podem quebrar.
 export function partes(texto) {
   const lista = [], abertas = [];
   let i = 0;
@@ -240,7 +241,15 @@ export function partes(texto) {
     solto(texto.slice(i, m.index));
     i = busca.lastIndex;
     const g = m.groups;
-    if (g.marca && !g.fim && abertas.length < 8) { abertas.push(g.marca); lista.push({ tipo: 'abre', marca: g.marca }); }
+    if (g.marca && !g.fim && abertas.length < 8) {
+      let codigo;
+      if (busca === EM_TEXTO && /^(pre|code)$/.test(g.marca)) {
+        const fim = texto.indexOf(`</${g.marca}>`, i), dentro = texto.slice(i, fim < 0 ? undefined : fim);
+        if (g.marca === 'pre' || dentro.includes('\n')) codigo = /[\u2500-\u257f]/.test(dentro) ? 'desenho' : 'linhas';
+      }
+      abertas.push(g.marca);
+      lista.push({ tipo: 'abre', marca: g.marca, ...(codigo && { codigo }) });
+    }
     else if (g.marca && g.fim && abertas.at(-1) === g.marca) { abertas.pop(); lista.push({ tipo: 'fecha' }); }
     else if (g.marca) solto(m[0]);
     else if (g.nome) lista.push({ tipo: 'figura', bloco: true, nome: g.nome, descricao: (g.descricao ?? '').trim() });

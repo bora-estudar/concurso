@@ -55,7 +55,12 @@ select, input:not([type=checkbox]), textarea { width: 100%; min-height: 2.75rem;
 .apoio { margin: 0 0 1rem; padding-left: .8rem; border-left: 2px solid var(--linha); }
 .apoio .texto { font-size: 1rem; }
 pre, code { font: .92em/1.45 ui-monospace, monospace; }
-pre { margin: .5rem 0; padding-bottom: .8rem; overflow-x: auto; white-space: pre; }
+:is(pre, code):is(.linhas, .desenho) { display: block; margin: .5rem 0; font-size: .82em; }
+.desenho { padding-bottom: .8rem; overflow-x: auto; white-space: pre; }
+.linha { --fora: calc((var(--recuo, 0) + 2) * 1ch); display: block; position: relative; min-height: 1.45em; padding-left: var(--fora); text-indent: calc(-1 * var(--fora)); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Uma marca por linha de continuação: a caixa começa na segunda linha e corta o que sobra. */
+.linha::before { content: "↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪"; content: "↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪\A↪" / ""; position: absolute; inset: 1.45em auto 0 calc(var(--recuo, 0) * 1ch); overflow: hidden; color: var(--suave); text-indent: 0; white-space: pre; }
+.rola::after { content: "deslize para ver mais →"; position: sticky; left: 0; display: block; padding-top: .3rem; font: .75rem/1.3 system-ui, sans-serif; color: var(--suave); text-align: right; white-space: nowrap; }
 
 .formula { white-space: normal; overflow-wrap: normal; }
 .formula.bloco, .formula.larga { display: block; overflow: auto hidden; padding: .3rem 0; }
@@ -79,8 +84,8 @@ article > .falta { margin-bottom: .75rem; }
 .alt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .4rem; min-height: 3rem; padding: .65rem .75rem; background: var(--papel); border: 1px solid var(--linha); border-radius: .6rem; }
 .alt.aberta { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
 .alt > button { align-self: start; padding: 0; border: 0; background: none; color: var(--suave); font-weight: 700; text-align: left; cursor: inherit; }
-.alt > div > :is(pre, .tabela, .figura):first-child { margin-top: 0; }
-.alt > div > :is(pre, .tabela, .figura):last-child { margin-bottom: 0; }
+.alt > div > :is(.linhas, .desenho, .tabela, .figura):first-child { margin-top: 0; }
+.alt > div > :is(.linhas, .desenho, .tabela, .figura):last-child { margin-bottom: 0; }
 .alt > div { white-space: pre-wrap; overflow-wrap: anywhere; }
 .alt.aberta:active { border-color: var(--tinta); }
 .alt:not(.aberta) { color: var(--suave); }

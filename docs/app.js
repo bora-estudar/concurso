@@ -17,15 +17,44 @@ function el(nome, props = {}, ...filhos) {
 // N.partes decide o que é marca, fórmula, figura ou tabela; o resto aparece como texto.
 function formatar(destino, texto) {
   const pilha = [destino];
+  let codigo = 0; // posição, na pilha, do <pre> ou <code> cujas linhas estão sendo separadas
   for (const p of N.partes(texto)) {
     const topo = pilha[pilha.length - 1];
-    if (p.tipo === 'abre') { const e = el(p.marca); topo.append(e); pilha.push(e); }
-    else if (p.tipo === 'fecha') pilha.pop();
+    if (p.tipo === 'abre') {
+      const e = el(p.marca, { className: p.codigo ?? '' });
+      topo.append(e);
+      pilha.push(e);
+      if (p.codigo === 'linhas') { codigo = pilha.length - 1; novaLinha(pilha, codigo); }
+    } else if (p.tipo === 'fecha' && codigo && pilha.length === codigo + 2) { // no topo só está a linha: quem fecha é o código
+      if (!topo.textContent) topo.remove();
+      pilha.length = codigo;
+      codigo = 0;
+    } else if (p.tipo === 'fecha') pilha.pop();
+    else if (codigo) linhasDeCodigo(pilha, codigo, p.texto);
     else topo.append(p.tipo === 'texto' ? p.texto : p.tipo === 'formula' ? formula(p) : p.tipo === 'figura' ? figura(p) : tabela(p));
   }
   return destino;
 }
-const texto = (t, classe = 'texto') => formatar(el('div', { className: classe }), t);
+
+function texto(t, classe = 'texto') {
+  const e = formatar(el('div', { className: classe }), t);
+  if (e.querySelector('.formula, .tabela, .desenho')) larguras.observe(e);
+  return e;
+}
+
+// Cada linha do código é um bloco: se não couber, continua mais à direita que o recuo dela, com uma marca que não é do código.
+function linhasDeCodigo(pilha, codigo, texto) {
+  texto.replaceAll('\t', '    ').split('\n').forEach((t, n) => {
+    if (n) novaLinha(pilha, codigo);
+    pilha.at(-1).append(t);
+    const linha = pilha[codigo + 1];
+    linha.style.setProperty('--recuo', Math.min(12, linha.textContent.match(/^\s*/)[0].length));
+  });
+}
+function novaLinha(pilha, codigo) { // as marcas abertas continuam na linha nova
+  const marcas = pilha.splice(codigo + 1).slice(1);
+  for (const e of [el('span', { className: 'linha' }), ...marcas.map((m) => el(m.localName))]) { pilha.at(-1).append(e); pilha.push(e); }
+}
 
 function tabela({ linhas, cabecalho }) {
   const fileira = (l, celula, props) => el('tr', {}, ...l.map((c) => formatar(el(celula, props), c)));
@@ -103,16 +132,21 @@ async function desenharFormulas(onde) {
   empurrou();
   for (const f of lista) {
     try { k.render(f.tex, f, { ...OPCOES, displayMode: f.bloco }); } catch { f.textContent = f.fonte; f.classList.add('invalida'); continue; }
-    if (!f.bloco && !f.closest('table')) larguras.observe(f.closest('div'));
   }
+  medir(onde);
 }
 
 // Fórmula no meio da frase quebra entre os termos. Se um termo sozinho não couber, ela vai para uma linha própria, que rola.
-const larguras = new ResizeObserver((caixas) => requestAnimationFrame(() => {
-  for (const { target } of caixas) for (const f of target.querySelectorAll('.formula:not(.bloco, .invalida)')) {
-    f.classList.toggle('larga', [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > target.clientWidth));
+// O que rola avisa que continua: em celular a barra de rolagem não aparece, e o corte passaria por fim do texto.
+function medir(onde) {
+  for (const f of onde.querySelectorAll('.formula:not(.bloco, .invalida)')) {
+    const caixa = f.closest('table') ? null : f.closest('div');
+    if (caixa) f.classList.toggle('larga', [...f.querySelectorAll('.katex-base')].some((b) => b.offsetWidth > caixa.clientWidth));
   }
-}));
+  for (const c of onde.querySelectorAll('.tabela, .desenho, .formula.bloco, .formula.larga')) c.classList.toggle('rola', c.scrollWidth > c.clientWidth + 1);
+}
+const larguras = new ResizeObserver((caixas) => requestAnimationFrame(() => caixas.forEach((c) => medir(c.target))));
+document.fonts.addEventListener('loadingdone', () => medir(tela)); // as fontes das fórmulas chegam depois e mudam as larguras
 
 // O que não impede de gravar, mas aparece errado ou incompleto para o grupo.
 async function conferir(q) {

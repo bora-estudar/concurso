@@ -238,6 +238,12 @@ test('texto: marcas, fórmulas e figuras; o resto continua texto', () => {
   assert.equal(N.partes('<b>'.repeat(20)).filter((p) => p.tipo === 'abre').length, 8);
 });
 
+test('texto: código de várias linhas é separado em linhas, e tabela desenhada não', () => {
+  const codigo = (t) => N.partes(t).filter((p) => p.tipo === 'abre').map((p) => p.codigo);
+  assert.deepEqual(codigo('<pre>x</pre> <code>y</code> <code>a\n  b</code> <pre>a│b</pre> <pre>a <b>b</b></pre>'), ['linhas', undefined, 'linhas', 'desenho', 'linhas', undefined]);
+  assert.deepEqual(codigo('<code>a</code>\n<code>b</code>'), [undefined, undefined]);
+});
+
 test('texto: tabela com e sem cabeçalho, com | em fórmula, código e escape', () => {
   assert.equal(ver('Veja:\n<tabela>\nX | \\(P(A|B)\\)\n--- | ---\n1 | <sub>a</sub>\n2\n</tabela>\nfim'), 'Veja:{tabela+:[["X","\\\\(P(A|B)\\\\)"],["1","<sub>a</sub>"],["2",""]]}fim');
   assert.equal(ver('<tabela>| a | b |\n| | c |</tabela>'), '{tabela:[["a","b"],["","c"]]}');
