@@ -32,13 +32,15 @@ button, a, summary { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 main:focus { outline: none; }
 
-header, main { max-width: 42rem; margin: 0 auto; padding: 0 1rem; }
+header, main, #falha { max-width: 42rem; margin: 0 auto; padding: 0 1rem; }
 header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3rem; padding-top: env(safe-area-inset-top); }
 nav { display: flex; gap: .9rem; }
 nav[hidden] { display: none; }
 nav a { color: var(--suave); text-decoration: none; padding: .6rem 0; }
 nav a[aria-current] { color: var(--tinta); font-weight: 600; box-shadow: 0 2px 0 var(--tinta); }
 #sinal { white-space: nowrap; border: 0; background: none; color: var(--suave); font-size: .85rem; padding: .6rem 0; }
+#falha { margin-block: .5rem; color: var(--suave); font-size: .85rem; }
+#anuncio { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 main { padding-bottom: calc(var(--barra) + 1.5rem + env(safe-area-inset-bottom)); }
 
 .filtros { margin: .25rem 0 1rem; border-bottom: 1px solid var(--linha); }
@@ -47,6 +49,7 @@ main { padding-bottom: calc(var(--barra) + 1.5rem + env(safe-area-inset-bottom))
 label { display: grid; gap: .25rem; font-size: .85rem; color: var(--suave); }
 select, input:not([type=checkbox]), textarea { width: 100%; min-height: 2.75rem; padding: .5rem .6rem; font-size: 1rem; color: var(--tinta); background: var(--papel); border: 1px solid var(--linha); border-radius: .5rem; }
 
+.meta, .aviso, .lista { overflow-wrap: anywhere; }
 .meta { margin: 0 0 .75rem; color: var(--suave); font-size: .85rem; }
 .texto { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; line-height: 1.55; }
 .apoio { margin: 0 0 1rem; padding-left: .8rem; border-left: 2px solid var(--linha); }
@@ -55,9 +58,9 @@ pre, code { font: .92em/1.45 ui-monospace, monospace; }
 pre { margin: .5rem 0; overflow-x: auto; white-space: pre; }
 
 .alternativas { display: grid; gap: .5rem; margin: 1.1rem 0; padding: 0; list-style: none; }
-.alt { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .4rem; width: 100%; min-height: 3rem; padding: .65rem .75rem; text-align: left; background: var(--papel); border: 1px solid var(--linha); border-radius: .6rem; cursor: pointer; }
+.alt { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .4rem; width: 100%; min-height: 3rem; padding: .65rem .75rem; text-align: left; background: var(--papel); border: 1px solid var(--linha); border-radius: .6rem; cursor: pointer; }
 .alt > b { color: var(--suave); }
-.alt span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.alt > div { white-space: pre-wrap; overflow-wrap: anywhere; }
 .alt:active:enabled { border-color: var(--tinta); }
 .alt:disabled { cursor: default; opacity: 1; color: var(--suave); }
 .alt.certa, .alt.errada { color: var(--tinta); }
@@ -95,6 +98,9 @@ form { display: grid; gap: .8rem; }
 .marcar { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; color: var(--tinta); font-size: 1rem; }
 .marcar input { width: 1.25rem; height: 1.25rem; }
 .lista { margin: .5rem 0; padding-left: 1.1rem; font-size: .9rem; }
+.lista .link { text-align: left; overflow-wrap: anywhere; }
+.passos { padding-left: 1.3rem; }
+.passos li { margin: .6rem 0; }
 
 @media (min-width: 40rem) {
   .campos { grid-template-columns: 1fr 1fr; }

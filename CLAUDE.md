@@ -4,7 +4,7 @@ Página estática (HTML, CSS e JavaScript, sem build e sem dependências) que l�
 
 - `docs/`: o site (o GitHub Pages só publica `/` ou `/docs`). `nucleo.js` tem as regras puras (Elo, revisão, fila, validação, CSV); `dados.js`, a API e as respostas pendentes; `app.js`, as telas; `edital.json`, disciplinas e assuntos tirados do edital.
 - `ferramentas/local.py`: serve o site em 127.0.0.1 e imita a API sobre `dados/`.
-- `dados/`: outro repositório, privado. Nunca o inclua neste. Formato: `questoes/*.json`, listas de questões; `progresso/<pessoa>/AAAA-MM.jsonl`, uma resposta por linha `{q, r, em}`.
+- `dados/`: outro repositório, privado. Nunca o inclua neste. Formato: `questoes/*.json`, listas de questões; `progresso/<pessoa>/AAAA-MM.jsonl`, uma resposta por linha `{q, r, em}`; `em` leva o fuso do aparelho (`…-03:00`), que define o dia da resposta.
 
 ## Regras
 

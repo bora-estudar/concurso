@@ -8,6 +8,27 @@ const DIA = 864e5;
 export const disciplinaDe = (assunto) => assunto.split('.')[0];
 const chave = (a, b) => a + '|' + b;
 
+// ---------- Datas ----------
+
+// A hora da resposta é gravada com o fuso do aparelho (…-03:00). Assim o dia dela é o mesmo em qualquer aparelho.
+export const fusoDe = (ms) => -new Date(ms).getTimezoneOffset();
+export function carimbo(ms = Date.now(), fuso = fusoDe(ms)) {
+  const dois = (n) => String(Math.floor(Math.abs(n))).padStart(2, '0');
+  return new Date(ms + fuso * 6e4).toISOString().slice(0, -1) + (fuso < 0 ? '-' : '+') + dois(fuso / 60) + ':' + dois(fuso % 60);
+}
+// Devolve {t, fuso}, ou null se não for data completa com fuso.
+export function instante(em) {
+  const m = typeof em === 'string' && em.match(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|([+-])(\d\d):(\d\d))$/);
+  const t = m && Date.parse(em);
+  return t ? { t, fuso: m[1] ? (m[1] + '1') * (m[2] * 60 + +m[3]) : 0 } : null;
+}
+// Dias corridos entre dois momentos, pelo calendário do fuso. A revisão vence no dia, não na hora.
+export const diasAte = (ms, agora = Date.now(), fuso = fusoDe(agora)) => {
+  const dia = (x) => Math.floor((x + fuso * 6e4) / DIA);
+  return dia(ms) - dia(agora);
+};
+export const venceu = (rev, agora, fuso) => !!rev && diasAte(rev.vence, agora, fuso) <= 0;
+
 // ---------- Elo e repetição espaçada ----------
 
 export const esperado = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
@@ -21,8 +42,9 @@ export const revisaoDe = (e, u, id) => e.revisoes.get(chave(u, id));
 // Aplica uma resposta {u, q, r, em} ao estado. Devolve o que mudou, ou null se ela não conta.
 export function aplicar(estado, questoes, { u, q: id, r, em }) {
   const q = questoes.get(id);
-  const t = Date.parse(em);
-  if (!q?.gabarito || !t) return null;
+  const quando = instante(em);
+  if (!q?.gabarito || !quando) return null;
+  const { t, fuso } = quando;
   const certa = r === q.gabarito;
   const d = disciplinaDe(q.assuntos[0]);
   const antes = eloPessoa(estado, u, d);
@@ -45,8 +67,8 @@ export function aplicar(estado, questoes, { u, q: id, r, em }) {
     intervalo = REVISAO.intervalo;
     facilidade = Math.max(REVISAO.min, facilidade + REVISAO.erro);
     vence = t + intervalo * DIA;
-  } else if (t >= vence) {
-    // Acertar antes do vencimento não estica o prazo.
+  } else if (venceu({ vence }, t, fuso)) {
+    // Acertar antes do dia do vencimento não estica o prazo.
     intervalo *= facilidade;
     facilidade = Math.min(REVISAO.max, facilidade + REVISAO.acerto);
     vence = t + intervalo * DIA;
@@ -57,8 +79,8 @@ export function aplicar(estado, questoes, { u, q: id, r, em }) {
 
 export function calcular(questoes, respostas) {
   const estado = novoEstado();
-  const ordem = [...respostas].sort((a, b) => (a.em < b.em ? -1 : a.em > b.em ? 1 : a.u < b.u ? -1 : 1));
-  for (const r of ordem) aplicar(estado, questoes, r);
+  const ordem = respostas.map((r) => ({ r, t: instante(r.em)?.t ?? 0 })).sort((a, b) => a.t - b.t || (a.r.u < b.r.u ? -1 : 1));
+  for (const { r } of ordem) aplicar(estado, questoes, r);
   return estado;
 }
 
@@ -81,7 +103,7 @@ export function fila(lista, estado, u, modo = 'recomendadas', agora = Date.now()
   const itens = lista.map((q) => ({ q, rev: revisaoDe(estado, u, q.id), s: sorteio() }));
   if (modo === 'todas') return itens.sort((a, b) => a.s - b.s).map((i) => i.q);
   if (modo === 'erradas') return itens.filter((i) => i.rev && !i.rev.certa).sort((a, b) => a.rev.vence - b.rev.vence).map((i) => i.q);
-  const vencidas = itens.filter((i) => i.rev && i.rev.vence <= agora).sort((a, b) => a.rev.vence - b.rev.vence);
+  const vencidas = itens.filter((i) => venceu(i.rev, agora)).sort((a, b) => a.rev.vence - b.rev.vence);
   const novas = itens.filter((i) => !i.rev);
   for (const i of novas) i.dist = Math.abs(eloQuestao(estado, i.q.id) - eloPessoa(estado, u, disciplinaDe(i.q.assuntos[0])));
   novas.sort((a, b) => a.dist - b.dist || a.s - b.s);
@@ -110,11 +132,18 @@ export function validar(q, edital) {
   return erros;
 }
 
-export const normalizar = (s) => String(s ?? '').normalize('NFKD').replace(/<[^>]*>|[^\p{L}\p{N}]/gu, '').toLowerCase();
+export const normalizar = (s) => String(s ?? '').normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 
-// Duas questões com o mesmo conteúdo têm a mesma impressão, ainda que mudem acentos, espaços ou formatação.
+// Marcas de formatação aceitas nas questões; qualquer outra coisa entre < e > é texto.
+export const MARCAS = 'b|i|u|sub|sup|code|pre';
+
+// Duas questões com o mesmo conteúdo têm a mesma impressão, ainda que mudem acentos, espaços, pontuação ou formatação.
+// Ficam os sinais matemáticos (\u0338 é o corte de ≠) e o ponto ou a vírgula entre algarismos.
+const essencia = (s) => String(s ?? '').replace(new RegExp(`</?(?:${MARCAS})>`, 'g'), '').normalize('NFKD')
+  .replace(/\p{Pd}|\u2212/gu, '-')
+  .replace(/(\d[.,](?=\d))|[^\p{L}\p{N}\p{Sm}\u0338\-*/^%!()]/gu, '$1').toLowerCase();
 export const impressao = (q) =>
-  [q.texto_apoio, q.enunciado, ...Object.values(q.alternativas ?? {}).map(normalizar).sort()].map(normalizar).join('|');
+  [essencia(q.texto_apoio), essencia(q.enunciado), ...Object.values(q.alternativas ?? {}).map(essencia).sort()].join('\n');
 
 export const novoId = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -142,17 +171,30 @@ export function lerCSV(texto) {
   return linhas;
 }
 
-const APELIDOS = { linguaportuguesa: 'portugues', linguainglesa: 'ingles', raciociniologico: 'rlm', raciociniologicomatematico: 'rlm', matematica: 'rlm', macroeconomia: 'macro', microeconomia: 'micro' };
+// Outros nomes aceitos para as disciplinas. Com mais de uma opção, a pessoa precisa escolher.
+const APELIDOS = {
+  linguaportuguesa: ['portugues'], linguainglesa: ['ingles'],
+  raciociniologico: ['rlm'], raciociniologicomatematico: ['rlm'], matematica: ['rlm'],
+  supervisaodosistemafinanceironacionaledosistemadepagamentosbrasileiro: ['supervisao'],
+  direitoadministrativo: ['direito'], direitocomercial: ['direito'], direitoempresarial: ['direito'], direitopenal: ['direito'],
+  macroeconomia: ['macro'], microeconomia: ['micro'],
+  financas: ['financas-sup', 'financas-eco'], estatistica: ['econometria', 'dados-estatistica'],
+};
 
+// Devolve {id, original} ou {erro}.
 function acharAssunto(edital, disciplina, assunto) {
   const nd = normalizar(disciplina), na = normalizar(assunto);
   const porId = edital.disciplinas.flatMap((d) => [d, ...d.assuntos]).find((x) => x.id === assunto.trim().toLowerCase());
   if (porId) return { id: porId.id };
-  const d = edital.disciplinas.find((x) => normalizar(x.id) === nd || normalizar(x.nome) === nd || x.id === APELIDOS[nd]);
-  if (!d) return null;
+  const exata = edital.disciplinas.filter((x) => normalizar(x.id) === nd || normalizar(x.nome) === nd);
+  const [d, ...outras] = exata.length ? exata : edital.disciplinas.filter((x) => Object.hasOwn(APELIDOS, nd) && APELIDOS[nd].includes(x.id));
+  if (!d) return { erro: `disciplina "${disciplina}" não está no edital` };
+  if (outras.length) return { erro: `"${disciplina}" existe em mais de um perfil; escreva ${[d, ...outras].map((x) => `"${x.nome}" (perfil ${edital.perfis[x.perfis[0]]})`).join(' ou ')}` };
   const a = na && d.assuntos.find((x) => x.id === `${d.id}.${assunto.trim()}` || normalizar(x.nome) === na || normalizar(x.nome.split(': ').pop()) === na);
   return a ? { id: a.id } : { id: d.id, original: assunto.trim() };
 }
+
+const COLUNAS = ['disciplina', 'assunto', 'banca', 'ano', 'prova', 'fonte', 'texto_apoio', 'enunciado', 'A', 'B', 'C', 'D', 'E', 'gabarito', 'gabarito_oficial', 'comentario'];
 
 // Converte o CSV em questões. `conhecidas` são as impressões das que já existem.
 export function importarCSV(texto, edital, conhecidas, autor) {
@@ -160,14 +202,18 @@ export function importarCSV(texto, edital, conhecidas, autor) {
   if (!cab) throw new Error('Arquivo vazio.');
   const col = new Map(cab.linha.map((c, i) => [normalizar(c), i]));
   const faltam = ['disciplina', 'enunciado', 'gabarito'].filter((c) => !col.has(c));
-  if (faltam.length) throw new Error('Faltam as colunas: ' + faltam.join(', '));
+  if (faltam.length) throw new Error(`Faltam as colunas: ${faltam.join(', ')}.`);
+  const aceitas = new Set(COLUNAS.map(normalizar));
+  const estranhas = cab.linha.filter((c, i) => c.trim() && (!aceitas.has(normalizar(c)) || col.get(normalizar(c)) !== i));
+  if (estranhas.length) throw new Error(`Colunas desconhecidas ou repetidas: ${estranhas.join(', ')}. Nada foi importado. Os nomes aceitos são: ${COLUNAS.join(', ')}.`);
   const vistas = new Set(conhecidas);
   const boas = [], recusadas = [];
   for (const { n, linha } of linhas) {
     const v = (c) => (linha[col.get(normalizar(c))] ?? '').trim();
     const recusar = (motivo) => recusadas.push({ linha: n, motivo, trecho: v('enunciado').slice(0, 80) });
     const achado = acharAssunto(edital, v('disciplina'), v('assunto'));
-    if (!achado) { recusar(`disciplina "${v('disciplina')}" não está no edital`); continue; }
+    if (achado.erro) { recusar(achado.erro); continue; }
+    if (linha.some((c, i) => c.trim() && !cab.linha[i]?.trim())) { recusar('há texto fora das colunas; confira as aspas e os separadores'); continue; }
     let alternativas = Object.fromEntries(['A', 'B', 'C', 'D', 'E'].map((l) => [l, v(l)]).filter(([, t]) => t));
     let g = normalizar(v('gabarito')).toUpperCase();
     if (!Object.keys(alternativas).length && /^(C|E|CERTO|ERRADO)$/.test(g)) { alternativas = { C: 'Certo', E: 'Errado' }; g = g[0]; }

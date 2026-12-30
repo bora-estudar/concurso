@@ -2,7 +2,7 @@ import * as N from './nucleo.js';
 import * as D from './dados.js';
 
 const $ = (id) => document.getElementById(id);
-const tela = $('tela'), barra = $('barra'), sinal = $('sinal');
+const tela = $('tela'), barra = $('barra'), sinal = $('sinal'), falha = $('falha'), anuncio = $('anuncio');
 
 // Cria elementos sem nunca interpretar HTML: textos entram sempre como texto.
 function el(nome, props = {}, ...filhos) {
@@ -14,15 +14,14 @@ function el(nome, props = {}, ...filhos) {
   return e;
 }
 
-// Formatação permitida nas questões: só estas marcas, sem atributos. O resto aparece como texto.
+// Formatação permitida nas questões: só estas marcas, sem atributos e até 8 uma dentro da outra. O resto aparece como texto.
 function formatar(destino, texto) {
   const pilha = [destino];
-  for (const p of texto.split(/(<\/?(?:b|i|u|sub|sup|code|pre)>)/)) {
-    const m = p.match(/^<(\/?)(b|i|u|sub|sup|code|pre)>$/);
+  for (const p of texto.split(new RegExp(`(</?(?:${N.MARCAS})>)`))) {
+    const m = p.match(`^<(/?)(${N.MARCAS})>$`);
     const topo = pilha[pilha.length - 1];
-    if (!m) topo.append(p);
-    else if (!m[1]) { const e = el(m[2]); topo.append(e); pilha.push(e); }
-    else if (pilha.length > 1 && topo.localName === m[2]) pilha.pop();
+    if (m && !m[1] && pilha.length <= 8) { const e = el(m[2]); topo.append(e); pilha.push(e); }
+    else if (m?.[1] && pilha.length > 1 && topo.localName === m[2]) pilha.pop();
     else topo.append(p);
   }
   return destino;
@@ -34,15 +33,21 @@ const texto = (t, classe = 'texto') => formatar(el('div', { className: classe })
 let edital, u, questoes = new Map(), arquivoDe = new Map(), respostas = [], estado, problemas = [];
 const nomes = new Map();
 const filtros = JSON.parse(localStorage.getItem('filtros') ?? '{}');
-let vistas = new Set();
 
-const dia = (em) => new Date(em).toLocaleDateString('sv');
-const hoje = () => respostas.filter((r) => r.u === u && dia(r.em) === dia(Date.now()));
+const HORA = 36e5, VALIDADE = 3 * HORA;
+let carregadoEm = 0;
+// Questões puladas ou respondidas há pouco não voltam à fila; depois de algumas horas, podem voltar.
+let vistas = new Map();
+const vista = (id) => Date.now() - vistas.get(id) < VALIDADE;
+
+const hoje = () => respostas.filter((r) => r.u === u && N.diasAte(Date.parse(r.em)) === 0);
 
 function prazo(ms) {
-  const d = Math.round((ms - Date.now()) / 864e5);
+  const d = N.diasAte(ms);
   return d <= 0 ? 'hoje' : d === 1 ? 'amanhã' : `em ${d} dias`;
 }
+
+const dentro = () => !$('abas').hidden; // as telas só existem depois de tudo carregado
 
 async function abrir() {
   edital ??= await (await fetch('edital.json')).json();
@@ -62,37 +67,73 @@ async function recarregar() {
     else { questoes.set(q.id, q); arquivoDe.set(q.id, caminho); }
   }
   const vistasR = new Set();
-  respostas = [...r.respostas, ...D.pendentes(u)].filter((x) => {
+  // As que já estão na memória ficam: uma pode ter sido enviada enquanto a leitura acontecia.
+  respostas = [...r.respostas, ...D.pendentes(u), ...respostas].filter((x) => {
     const k = [x.u, x.em, x.q].join('|');
     return !vistasR.has(k) && vistasR.add(k);
   });
   estado = N.calcular(questoes, respostas);
+  carregadoEm = Date.now();
+}
+
+// Traz o que mudou em outros aparelhos se a última leitura já tem algumas horas. A questão que está na tela não é trocada.
+let renovando = false;
+async function renovar() {
+  if (!dentro() || renovando || Date.now() - carregadoEm < VALIDADE) return;
+  renovando = true;
+  try { await recarregar(); if (dentro()) redesenhar(); } catch (e) {
+    if (e.status === 401 && dentro()) entrar('O acesso expirou. Suas respostas estão guardadas neste aparelho.');
+  } finally { renovando = false; } // sem conexão, tenta de novo na próxima volta ou questão
+}
+
+function redesenhar() {
+  const nome = telaAtual();
+  if (nome === 'desempenho') desempenho();
+  if (nome !== 'estudar' || (atual && !aberta)) return;
+  const mudou = !atual || JSON.stringify(atual) !== JSON.stringify(questoes.get(atual.id));
+  if (mudou) estudar(tela.querySelector('.filtros')?.open); else barraDeEstudo();
 }
 
 // ---------- Envio das respostas ----------
 
-let relogio;
-function agendarEnvio() {
-  mostrarSinal();
+const ESPERA = 6e4;
+let relogio, espera = ESPERA;
+function agendarEnvio(ms = 30_000) {
   clearTimeout(relogio);
-  relogio = setTimeout(enviarAgora, 30_000);
+  relogio = setTimeout(enviarAgora, ms);
 }
 async function enviarAgora() {
   clearTimeout(relogio);
   if (!u) return;
-  try { await D.enviar(u); mostrarSinal(); } catch (e) {
+  try {
+    await D.enviar(u);
+    if (!u) return;
+    espera = ESPERA;
+    falha.hidden = true;
+    mostrarSinal();
+  } catch (e) {
+    if (!u) return;
     if (e.status === 401) return entrar('O acesso expirou. Suas respostas estão guardadas neste aparelho.');
-    mostrarSinal(true);
+    mostrarSinal();
+    liberado = Math.max(liberado, performance.now() + 300); // o aviso empurra a questão: não deixa o toque cair em outra alternativa
+    falha.hidden = false;
+    falha.replaceChildren(`${e.message} As respostas estão guardadas neste aparelho; nova tentativa em ${espera / 6e4} min. `,
+      e.semAcesso && !D.LOCAL ? el('button', { className: 'link', type: 'button', onclick: () => entrar() }, 'Usar outra chave') : '');
+    agendarEnvio(espera);
+    espera = Math.min(espera * 2, 16 * ESPERA);
   }
 }
-function mostrarSinal(falhou) {
+function mostrarSinal() {
   const n = D.pendentes(u).length;
   sinal.hidden = false;
-  sinal.textContent = n ? (falhou ? `${n} sem enviar` : `Enviar ${n}`) : 'Salvo';
+  sinal.textContent = n ? `Enviar ${n}` : 'Salvo';
 }
 sinal.onclick = async () => { await enviarAgora(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) enviarAgora(); });
-addEventListener('online', enviarAgora);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) enviarAgora();
+  else if (dentro()) { redesenhar(); renovar(); }
+});
+addEventListener('online', () => { enviarAgora(); renovar(); });
 
 // ---------- Estudar ----------
 
@@ -107,7 +148,8 @@ function seletor(rotulo, chave, opcoes) {
     if (chave === 'perfil') filtros.disciplina = filtros.assunto = '';
     if (chave === 'disciplina') filtros.assunto = '';
     localStorage.setItem('filtros', JSON.stringify(filtros));
-    vistas = new Set();
+    vistas = new Map();
+    atual = null;
     estudar(true);
   };
   return el('label', {}, rotulo, s);
@@ -129,34 +171,55 @@ function painelFiltros(aberto) {
     ));
 }
 
-let atual, corrigindo, liberado = 0;
+// atual: a questão na tela. aberta: se ela ainda espera resposta; nesse caso continua a mesma ao trocar de aba e voltar.
+let atual, aberta = false, corrigindo, liberado = 0;
+
+const filaAgora = (lista) => N.fila(lista, estado, u, filtros.modo || 'recomendadas').filter((q) => !vista(q.id));
+
+function cartao(q, aoTocar) {
+  return el('article', {},
+    el('p', { className: 'meta' }, [nomes.get(N.disciplinaDe(q.assuntos[0])), [q.banca, q.ano].filter(Boolean).join(' '), !q.gabarito_oficial && 'gabarito não oficial'].filter(Boolean).join(' · ')),
+    q.texto_apoio && el('div', { className: 'apoio' }, texto(q.texto_apoio)),
+    texto(q.enunciado),
+    el('ul', { className: 'alternativas' }, ...Object.entries(q.alternativas).map(([l, t]) =>
+      el('li', {}, el('button', { className: 'alt', type: 'button', value: l, onclick: () => aoTocar(l) }, el('b', {}, l), texto(t, ''))))));
+}
+
+// Trava as alternativas e mostra a certa (e a escolhida, se foi outra).
+function marcar(onde, q, letra) {
+  for (const b of onde.querySelectorAll('.alt')) {
+    b.disabled = true;
+    const marca = b.value === q.gabarito ? 'certa' : b.value === letra ? 'errada' : '';
+    if (marca) { b.classList.add(marca); b.append(el('span', { className: 'marca', ariaLabel: marca, role: 'img' }, marca === 'certa' ? '✓' : '✗')); }
+  }
+}
 
 function estudar(filtrosAbertos = false) {
   const lista = N.filtrar(questoes, edital, filtros);
-  const f = N.fila(lista, estado, u, filtros.modo || 'recomendadas').filter((q) => !vistas.has(q.id));
-  atual = f[0];
-  barra.className = '';
+  atual = (aberta && atual && lista.find((q) => q.id === atual.id)) || filaAgora(lista)[0];
+  aberta = !!atual;
+  barra.className = anuncio.textContent = '';
   if (!atual) {
-    const voltas = lista.map((q) => N.revisaoDe(estado, u, q.id)?.vence).filter((v) => v > Date.now());
+    const voltas = lista.map((q) => N.revisaoDe(estado, u, q.id)?.vence).filter((v) => v && N.diasAte(v) > 0);
     tela.replaceChildren(painelFiltros(filtrosAbertos), el('div', { className: 'vazio' },
       el('p', {}, lista.length ? 'Nada mais por aqui agora.' : 'Nenhuma questão com esses filtros.'),
       voltas.length > 0 && el('p', {}, `Próxima revisão ${prazo(Math.min(...voltas))}.`),
-      vistas.size > 0 && el('button', { className: 'botao leve', type: 'button', onclick: () => { vistas = new Set(); estudar(); } }, 'Ver as puladas')));
+      vistas.size > 0 && el('button', { className: 'botao leve', type: 'button', onclick: () => { vistas = new Map(); estudar(); } }, 'Ver as puladas')));
     barra.hidden = true;
     return;
   }
   const q = atual;
   liberado = performance.now() + 300; // evita que um toque duplo em "Próxima" responda a questão seguinte
-  tela.replaceChildren(painelFiltros(filtrosAbertos), el('article', {},
-    el('p', { className: 'meta' }, [nomes.get(N.disciplinaDe(q.assuntos[0])), [q.banca, q.ano].filter(Boolean).join(' '), !q.gabarito_oficial && 'gabarito não oficial'].filter(Boolean).join(' · ')),
-    q.texto_apoio && el('div', { className: 'apoio' }, texto(q.texto_apoio)),
-    texto(q.enunciado),
-    el('ul', { className: 'alternativas' }, ...Object.entries(q.alternativas).map(([l, t]) =>
-      el('li', {}, el('button', { className: 'alt', type: 'button', value: l, onclick: () => responder(l) }, el('b', {}, l), texto(t, ''))))),
-    el('div', { id: 'depois' })));
-  const h = hoje(), vencidas = f.filter((x) => N.revisaoDe(estado, u, x.id)?.vence <= Date.now()).length;
+  const artigo = cartao(q, responder);
+  artigo.append(el('div', { id: 'depois' }));
+  tela.replaceChildren(painelFiltros(filtrosAbertos), artigo);
+  barraDeEstudo();
+}
+
+function barraDeEstudo() {
+  const h = hoje(), vencidas = filaAgora(N.filtrar(questoes, edital, filtros)).filter((x) => N.venceu(N.revisaoDe(estado, u, x.id))).length;
   mostrarBarra(el('p', {}, `Hoje: ${h.length} · ${h.filter((r) => r.r === questoes.get(r.q)?.gabarito).length} certas`, el('br'), `${vencidas} para revisar`),
-    el('button', { className: 'botao leve', type: 'button', onclick: () => { if (performance.now() > liberado) { vistas.add(q.id); proxima(); } } }, 'Pular'));
+    el('button', { className: 'botao leve', type: 'button', onclick: () => { if (performance.now() > liberado) { vistas.set(atual.id, Date.now()); proxima(); } } }, 'Pular'));
 }
 
 function mostrarBarra(...itens) {
@@ -165,24 +228,24 @@ function mostrarBarra(...itens) {
 }
 
 function proxima() {
+  aberta = false;
   estudar();
   scrollTo(0, 0);
   tela.focus({ preventScroll: true });
+  renovar();
 }
 
 function responder(letra) {
   const q = atual;
-  if (!q || performance.now() < liberado || vistas.has(q.id) || !Object.hasOwn(q.alternativas, letra)) return;
-  const resposta = { u, q: q.id, r: letra, em: new Date().toISOString() };
+  // #depois só existe com a questão na tela: fora dela, as teclas não respondem nada.
+  if (!aberta || !$('depois') || performance.now() < liberado || !Object.hasOwn(q.alternativas, letra)) return;
+  const resposta = { u, q: q.id, r: letra, em: N.carimbo() };
   try { D.registrar(resposta); } catch { alert('Não foi possível guardar a resposta neste aparelho.'); return; }
-  vistas.add(q.id);
+  aberta = false;
+  vistas.set(q.id, Date.now());
   respostas.push(resposta);
   const m = N.aplicar(estado, questoes, resposta);
-  for (const b of tela.querySelectorAll('.alt')) {
-    b.disabled = true;
-    const marca = b.value === q.gabarito ? 'certa' : b.value === letra ? 'errada' : '';
-    if (marca) { b.classList.add(marca); b.append(el('span', { className: 'marca', ariaLabel: marca, role: 'img' }, marca === 'certa' ? '✓' : '✗')); }
-  }
+  marcar(tela, q, letra);
   const dElo = Math.round(m.depois) - Math.round(m.antes);
   $('depois').replaceChildren(
     el('p', { className: 'elo' }, [
@@ -193,13 +256,16 @@ function responder(letra) {
     el('button', { className: 'link', type: 'button', onclick: () => { corrigindo = q; location.hash = 'contribuir'; } }, 'Corrigir esta questão'));
   barra.className = m.certa ? 'acertou' : 'errou';
   const botao = el('button', { className: 'botao', type: 'button', onclick: proxima }, 'Próxima');
-  mostrarBarra(el('p', { role: 'status' }, el('strong', {}, m.certa ? 'Certa' : `Errada. É a ${q.gabarito}`)), botao);
+  const resultado = m.certa ? 'Certa' : `Errada. É a ${q.gabarito}`;
+  mostrarBarra(el('p', {}, el('strong', {}, resultado)), botao);
+  anuncio.textContent = resultado;
   botao.focus({ preventScroll: true });
+  mostrarSinal();
   agendarEnvio();
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || location.hash.slice(1) === 'contribuir' || e.target.matches?.('select, input, textarea')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('select, input, textarea')) return;
   const l = e.key.toUpperCase();
   if (/^[A-E]$/.test(l)) responder(l);
 });
@@ -210,12 +276,11 @@ function desempenho() {
   barra.hidden = true;
   const pessoas = [...new Set([u, ...respostas.map((r) => r.u).sort()])];
   const discs = edital.disciplinas.filter((d) => !filtros.perfil || d.perfis.includes(+filtros.perfil));
-  const agora = Date.now();
-  const minhas = [...estado.revisoes].filter(([k]) => k.startsWith(u + '|')).map(([, r]) => r.vence);
+  const minhas = [...estado.revisoes].filter(([k]) => k.startsWith(u + '|')).map(([, r]) => N.diasAte(r.vence));
   const linhas = discs.map((d) => [d, pessoas.map((p) => estado.pessoas.get(p + '|' + d.id))]).filter(([, c]) => c.some(Boolean));
   tela.replaceChildren(
     el('h2', {}, 'Revisões'),
-    el('p', {}, `${minhas.filter((v) => v <= agora).length} para hoje · ${minhas.filter((v) => v > agora && v <= agora + 7 * 864e5).length} nos próximos 7 dias`),
+    el('p', {}, `${minhas.filter((d) => d <= 0).length} para hoje · ${minhas.filter((d) => d > 0 && d <= 7).length} nos próximos 7 dias`),
     el('h2', {}, 'Elo por disciplina'),
     linhas.length ? el('div', { className: 'rolagem' }, el('table', {},
       el('thead', {}, el('tr', {}, el('th', {}, ''), ...pessoas.map((p) => el('th', { scope: 'col' }, p === u ? 'você' : p)))),
@@ -229,12 +294,26 @@ function desempenho() {
 
 const LETRAS = ['A', 'B', 'C', 'D', 'E'];
 const emJSON = (lista) => JSON.stringify(lista, null, 1) + '\n';
-const juntar = (novas) => (t) => emJSON([...(t ? JSON.parse(t) : []), ...novas]);
+// Repetir a mesma gravação não duplica: o que já está no arquivo com o mesmo id é trocado pela versão nova.
+const juntar = (novas) => (t) => {
+  const lista = t ? JSON.parse(t) : [];
+  for (const n of novas) {
+    const i = lista.findIndex((x) => x?.id === n.id);
+    if (i < 0) lista.push(n); else lista[i] = n;
+  }
+  return emJSON(lista);
+};
 
-async function gravar(caminho, mudar, mensagem) {
-  await D.atualizar(caminho, mudar, mensagem);
-  await recarregar();
+// Depois de gravar: relê tudo. Se a leitura falhar, a gravação continua valendo e as questões entram na memória.
+async function reler(novas, caminhoDe) {
+  try { await recarregar(); return ''; } catch {
+    for (const q of novas) { questoes.set(q.id, q); arquivoDe.set(q.id, caminhoDe(q)); }
+    estado = N.calcular(questoes, respostas);
+    carregadoEm = 0;
+    return ' Está salvo, mas não foi possível atualizar a lista agora; ela se atualiza quando a conexão voltar.';
+  }
 }
+const naoGravou = (e) => (e instanceof D.ErroAPI ? `Não foi possível confirmar a gravação. ${e.message} Tente de novo: nada será repetido.` : 'Não foi salva. ' + e.message);
 
 function contribuir(q) {
   barra.hidden = true;
@@ -279,13 +358,17 @@ function formulario(q) {
   const dizer = (t) => { aviso.hidden = false; aviso.textContent = t; };
   const oficial = el('input', { type: 'checkbox', name: 'gabarito_oficial', checked: q?.gabarito_oficial ?? false });
   const botao = el('button', { className: 'botao' }, q ? 'Salvar correção' : 'Incluir questão');
+  // Definidos uma vez por formulário, para que tentar de novo grave a mesma questão no mesmo lugar.
+  const id = q?.id ?? N.novoId();
+  const caminho = q ? arquivoDe.get(id) : `questoes/${u}-${new Date().toISOString().slice(0, 7)}.json`;
+  const conhecidas = new Set([JSON.stringify(q)]); // versões que esta correção pode substituir: a original e as já tentadas
 
   return el('form', { onsubmit: async (e) => {
     e.preventDefault();
     const v = Object.fromEntries([...new FormData(e.target)].map(([k, x]) => [k, x.replace(/\r\n/g, '\n').trim()]));
     const nova = {
       ...q,
-      id: q?.id ?? N.novoId(),
+      id,
       assuntos: [v.assunto || v.disciplina, ...(q?.assuntos.slice(1) ?? [])],
       banca: v.banca, ano: v.ano ? Number(v.ano) : null, prova: v.prova, fonte: v.fonte,
       texto_apoio: v.texto_apoio, enunciado: v.enunciado,
@@ -295,22 +378,22 @@ function formulario(q) {
     };
     const erros = N.validar(nova, edital);
     if (erros.length) return dizer('Falta corrigir: ' + erros.join('; ') + '.');
-    if (!q && [...questoes.values()].some((x) => N.impressao(x) === N.impressao(nova))) return dizer('Essa questão já está na base.');
+    if (!q && [...questoes.values()].some((x) => x.id !== id && N.impressao(x) === N.impressao(nova))) return dizer('Essa questão já está na base.');
     botao.disabled = true;
     try {
-      if (q) {
-        await gravar(arquivoDe.get(q.id), (t) => {
-          const lista = JSON.parse(t), i = lista.findIndex((x) => x.id === q.id);
-          if (i < 0) throw new Error('Essa questão foi removida por outra pessoa.');
-          if (JSON.stringify(lista[i]) !== JSON.stringify(q)) throw new Error('Outra pessoa mudou esta questão agora há pouco. Recarregue a página e refaça a correção.');
-          lista[i] = nova;
-          return emJSON(lista);
-        }, `corrige questão ${q.id}`);
-      } else await gravar(`questoes/${u}-${new Date().toISOString().slice(0, 7)}.json`, juntar([nova]), `inclui questão ${nova.id}`);
+      await D.atualizar(caminho, q ? (t) => {
+        const lista = JSON.parse(t), i = lista.findIndex((x) => x.id === id);
+        if (i < 0) throw new Error('Essa questão foi removida por outra pessoa.');
+        if (!conhecidas.has(JSON.stringify(lista[i]))) throw new Error('Outra pessoa mudou esta questão agora há pouco. Recarregue a página e refaça a correção.');
+        conhecidas.add(JSON.stringify(nova));
+        lista[i] = nova;
+        return emJSON(lista);
+      } : juntar([nova]), `${q ? 'corrige' : 'inclui'} questão ${id}`);
+      const nota = await reler([nova], () => caminho);
       contribuir();
-      tela.prepend(el('p', { className: 'aviso', role: 'status' }, q ? 'Correção salva.' : 'Questão incluída.'));
+      tela.prepend(el('p', { className: 'aviso', role: 'status' }, (q ? 'Correção salva.' : 'Questão incluída.') + nota));
       scrollTo(0, 0);
-    } catch (erro) { dizer('Não foi salva. ' + erro.message); botao.disabled = false; }
+    } catch (erro) { dizer(naoGravou(erro)); botao.disabled = false; }
   } },
   el('h2', {}, q ? 'Corrigir questão' : 'Nova questão'),
   el('div', { className: 'campos' }, disc, ass, campo('Banca', 'banca'), campo('Ano', 'ano', { inputMode: 'numeric', maxLength: 4 }), campo('Prova', 'prova'), campo('Fonte (site ou PDF)', 'fonte')),
@@ -334,24 +417,28 @@ function importacao() {
       try { t = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { t = new TextDecoder('windows-1252').decode(bytes); }
       const { boas, recusadas } = N.importarCSV(t, edital, [...questoes.values()].map(N.impressao), u);
       const cont = (f2) => boas.filter(f2).length;
+      const lote = new Date().toISOString().slice(0, 19).replace(/\D/g, '');
+      const caminhoDe = (q) => `questoes/importacao-${lote}-${u}-${Math.floor(boas.indexOf(q) / 100) + 1}.json`; // 100 por arquivo: a API lê até 1 MB com folga
+      const aviso = el('p', { className: 'aviso', hidden: true });
       const botao = el('button', { className: 'botao', type: 'button', disabled: !boas.length, onclick: async () => {
         botao.disabled = true;
-        const lote = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
-        let feitas = 0;
         try {
-          for (let i = 0; i < boas.length; i += 100) { // arquivos pequenos: a API lê até 1 MB com folga
+          for (let i = 0; i < boas.length; i += 100) {
             const parte = boas.slice(i, i + 100);
-            await D.atualizar(`questoes/importacao-${lote}-${u}-${i / 100 + 1}.json`, juntar(parte), `importa ${parte.length} questões`);
-            feitas += parte.length;
+            await D.atualizar(caminhoDe(parte[0]), juntar(parte), `importa ${parte.length} questões`);
           }
-          await recarregar();
-          saida.replaceChildren(el('p', { className: 'aviso' }, `${feitas} questões incluídas.`));
-        } catch (e) { saida.append(el('p', { className: 'aviso' }, `Parou depois de ${feitas} questões: ${e.message} Recarregue a página e importe o mesmo arquivo; as já incluídas serão reconhecidas como repetidas.`)); }
+          const nota = await reler(boas, caminhoDe);
+          saida.replaceChildren(el('p', { className: 'aviso' }, `${boas.length} questões incluídas.${nota}`));
+        } catch (e) { aviso.hidden = false; aviso.textContent = naoGravou(e); botao.disabled = false; }
       } }, `Incluir ${boas.length}`);
+      const exemplo = boas[0] && cartao(boas[0], () => {});
+      if (exemplo) marcar(exemplo, boas[0]);
+      const certoErrado = cont((q) => q.alternativas.C === 'Certo' && !q.alternativas.A);
       saida.replaceChildren(
-        el('p', {}, `${boas.length} prontas, ${recusadas.length} recusadas. ${cont((q) => !q.gabarito)} sem gabarito, ${cont((q) => !q.assuntos[0].includes('.'))} sem assunto do edital.`),
+        el('p', {}, `${boas.length} prontas, ${recusadas.length} recusadas. ${cont((q) => !q.gabarito)} sem gabarito, ${cont((q) => !q.assuntos[0].includes('.'))} sem assunto do edital${certoErrado ? `, ${certoErrado} de Certo ou Errado` : ''}.`),
         recusadas.length ? el('ul', { className: 'lista' }, ...recusadas.slice(0, 50).map((r) => el('li', {}, `Linha ${r.linha}: ${r.motivo}. ${r.trecho}`))) : '',
-        botao);
+        exemplo ? el('h2', {}, 'Confira a primeira') : '', exemplo ?? '',
+        aviso, botao);
     } catch (e) { saida.replaceChildren(el('p', { className: 'aviso' }, e.message)); }
   } });
   return el('div', {}, el('h2', {}, 'Importar planilha'),
@@ -362,22 +449,44 @@ function importacao() {
 // ---------- Entrada e navegação ----------
 
 function entrar(aviso) {
-  $('abas').hidden = sinal.hidden = barra.hidden = true;
+  u = undefined; // nada é enviado nem relido até a pessoa entrar
+  clearTimeout(relogio);
+  $('abas').hidden = sinal.hidden = barra.hidden = falha.hidden = true;
+  if (location.hash === '#chave') return comoConseguir();
   const campo = el('input', { type: 'password', autocomplete: 'off', required: true });
-  tela.replaceChildren(el('h2', {}, 'Entrar'), aviso && el('p', { className: 'aviso', role: 'alert' }, aviso),
-    el('form', { onsubmit: async (e) => { e.preventDefault(); D.guardarToken(campo.value.trim()); await iniciar(); } },
-      el('label', {}, 'Chave de acesso do GitHub, só para o repositório de questões', campo),
-      el('button', { className: 'botao' }, 'Entrar')));
+  tela.replaceChildren(el('h2', {}, 'Entrar'), aviso ? el('p', { className: 'aviso', role: 'alert' }, aviso) : '',
+    el('form', { onsubmit: async (e) => { e.preventDefault(); D.guardarToken(campo.value); await iniciar(); } },
+      el('label', {}, 'Sua chave de acesso ao grupo', campo),
+      el('p', { className: 'meta' }, 'É um código só seu, que abre as questões e guarda suas respostas. Você cola uma vez em cada aparelho.'),
+      el('button', { className: 'botao' }, 'Entrar'),
+      el('a', { className: 'link', href: '#chave' }, 'Como conseguir a minha chave'),
+      !aviso && localStorage.getItem('token') && el('button', { className: 'link', type: 'button', onclick: iniciar }, 'Voltar')));
+}
+
+function comoConseguir() {
+  const [dono, repo] = D.REPO.split('/');
+  const criar = `https://github.com/settings/personal-access-tokens/new?name=concurso&target_name=${dono}&contents=write&expires_in=130`;
+  tela.replaceChildren(el('h2', {}, 'Como conseguir a chave'),
+    el('ol', { className: 'passos' },
+      el('li', {}, 'As questões ficam no GitHub, um site gratuito. Crie uma conta nele e aceite o convite do grupo, que chega por e-mail.'),
+      el('li', {}, ...(dono === 'DEFINIR-ORGANIZACAO' ? ['Abra a página de criação da chave. O endereço aparecerá aqui quando o grupo for criado.']
+        : ['Abra a ', el('a', { href: criar, target: '_blank', rel: 'noopener' }, 'página de criação da chave'), ', que já vem quase toda preenchida.'])),
+      el('li', {}, `Em "Repository access", escolha "Only select repositories" e marque só ${repo}.`),
+      el('li', {}, 'Toque em "Generate token" e copie o código que aparece.'),
+      el('li', {}, 'Volte aqui e cole. Se não abrir, espere quem cuida do grupo aprovar a chave e tente de novo.')),
+    el('p', {}, 'A chave é como uma senha: não envie a ninguém.'),
+    el('a', { className: 'link', href: '#estudar' }, 'Voltar'));
 }
 
 const TELAS = { estudar: () => estudar(), desempenho, contribuir: () => { contribuir(corrigindo); corrigindo = null; } };
+const telaAtual = () => (Object.hasOwn(TELAS, location.hash.slice(1)) ? location.hash.slice(1) : 'estudar');
 function navegar() {
-  const nome = Object.hasOwn(TELAS, location.hash.slice(1)) ? location.hash.slice(1) : 'estudar';
+  const nome = telaAtual();
   for (const a of $('abas').children) a.hash === '#' + nome ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   scrollTo(0, 0);
   TELAS[nome]();
 }
-addEventListener('hashchange', () => { if (estado) navegar(); });
+addEventListener('hashchange', () => { dentro() ? navegar() : entrar(); });
 
 async function iniciar() {
   try {
@@ -387,9 +496,12 @@ async function iniciar() {
     navegar();
     if (D.pendentes(u).length) enviarAgora();
   } catch (e) {
-    if (e.status === 401) return entrar(localStorage.getItem('token') && 'Essa chave não foi aceita.');
+    u = undefined;
+    if (e.status === 401) return entrar(localStorage.getItem('token') && 'Essa chave não foi aceita. Confira se copiou o código inteiro.');
     tela.replaceChildren(el('div', { className: 'vazio' }, el('p', {}, 'Não foi possível abrir as questões. ' + (e.message ?? '')),
-      el('button', { className: 'botao leve', type: 'button', onclick: iniciar }, 'Tentar de novo')));
+      e.semAcesso ? el('p', {}, `O mais provável é que quem cuida do grupo ainda não tenha aprovado a chave: espere e tente de novo. Se já aprovou, pode ter faltado marcar ${D.REPO.split('/')[1]} ao criar a chave: crie outra.`) : '',
+      el('button', { className: 'botao leve', type: 'button', onclick: iniciar }, 'Tentar de novo'),
+      e.semAcesso ? el('p', {}, el('button', { className: 'link', type: 'button', onclick: () => entrar() }, 'Usar outra chave')) : ''));
   }
 }
 iniciar();

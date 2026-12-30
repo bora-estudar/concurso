@@ -1,17 +1,29 @@
 // Leitura e gravação do repositório privado de dados pela API do GitHub.
 // Em localhost a mesma API é imitada por ferramentas/local.py sobre a pasta dados/.
 
+import { instante } from './nucleo.js';
+
 export const REPO = 'DEFINIR-ORGANIZACAO/concurso-dados';
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const API = LOCAL ? '/api' : 'https://api.github.com';
 
 let arvore = new Map(); // caminho -> sha
 
+// status 0: sem conexão. semAcesso: a chave é válida, mas não alcança o repositório.
 export class ErroAPI extends Error {
-  constructor(status, texto) { super(texto); this.status = status; }
+  constructor(status, gravando) {
+    const semAcesso = status === 403 || status === 404;
+    super(status === 0 ? 'Sem conexão com o GitHub.'
+      : status === 401 ? 'A chave não foi aceita.'
+      : status === 429 ? 'O GitHub pediu para esperar um pouco.'
+      : semAcesso ? (gravando ? 'Sua chave não tem permissão para gravar.' : 'Sua chave não abre as questões do grupo.')
+      : `O GitHub respondeu com o erro ${status}.`);
+    Object.assign(this, { status, semAcesso });
+  }
 }
 
-export const guardarToken = (t) => (t ? localStorage.setItem('token', t) : localStorage.removeItem('token'));
+// Só ficam os caracteres que uma chave pode ter: some o que vier junto ao colar (aspas, espaços, quebras de linha).
+export const guardarToken = (t) => localStorage.setItem('token', t.replace(/\W/g, ''));
 
 async function pedir(caminho, { metodo = 'GET', corpo, cru } = {}) {
   const token = localStorage.getItem('token');
@@ -24,8 +36,11 @@ async function pedir(caminho, { metodo = 'GET', corpo, cru } = {}) {
       ...(corpo && { 'Content-Type': 'application/json' }),
     },
     body: corpo && JSON.stringify(corpo),
-  });
-  if (!r.ok) throw new ErroAPI(r.status, `O servidor respondeu ${r.status}.`);
+  }).catch(() => { throw new ErroAPI(0); });
+  if (!r.ok) {
+    const limite = r.headers.get('x-ratelimit-remaining') === '0' || r.headers.has('retry-after'); // o GitHub usa 403 também para isto
+    throw new ErroAPI(limite ? 429 : r.status, metodo !== 'GET');
+  }
   return cru ? r.text() : r.json();
 }
 
@@ -40,8 +55,7 @@ async function lerArvore() {
 // O sha identifica o conteúdo: o que já foi baixado nunca precisa ser baixado de novo.
 const chaveDe = (sha) => new URL('/conteudo/' + sha, location.origin).href;
 
-async function conteudo(caminho) {
-  const sha = arvore.get(caminho);
+async function conteudo(sha) {
   if (!sha) return '';
   const cofre = await caches.open('conteudo');
   const guardado = await cofre.match(chaveDe(sha));
@@ -61,7 +75,7 @@ export async function carregar() {
   await Promise.all([...arvore.keys()].map(async (caminho) => {
     const m = caminho.match(RESPOSTAS);
     if (!m && !QUESTOES.test(caminho)) return;
-    const texto = await conteudo(caminho);
+    const texto = await conteudo(arvore.get(caminho));
     if (m) respostas.push(...lerRespostas(texto, m[1]));
     else {
       try {
@@ -82,7 +96,7 @@ function lerRespostas(texto, u) {
   return texto.split('\n').flatMap((l) => {
     try {
       const { q, r, em } = JSON.parse(l);
-      return typeof q === 'string' && typeof r === 'string' && Date.parse(em) ? [{ u, q, r, em }] : [];
+      return typeof q === 'string' && typeof r === 'string' && instante(em) ? [{ u, q, r, em }] : [];
     } catch { return []; }
   });
 }
@@ -96,11 +110,11 @@ const base64 = (texto) => {
 // Lê, muda e grava um arquivo. Se alguém gravou no meio, relê e refaz: nada é sobrescrito às cegas.
 export async function atualizar(caminho, mudar, mensagem) {
   for (let tentativa = 1; ; tentativa++) {
-    const antes = await conteudo(caminho);
+    const sha = arvore.get(caminho); // o mesmo sha na leitura e na gravação, ainda que a árvore seja relida no meio
+    const antes = await conteudo(sha);
     const depois = mudar(antes);
     if (depois === antes) return;
     try {
-      const sha = arvore.get(caminho);
       const r = await pedir(`/repos/${REPO}/contents/${caminho}`, {
         metodo: 'PUT',
         corpo: { message: mensagem, content: base64(depois), branch: 'main', ...(sha && { sha }) },

@@ -45,6 +45,36 @@ test('revisão: acertar antes do prazo não o estica', () => {
   assert.equal(a.vence, b.vence);
 });
 
+test('revisão: vence no dia, não na hora, pelo fuso gravado na resposta', () => {
+  const qs = mapa(q1), resp = (em) => ({ u: 'ana', q: q1.id, r: 'A', em });
+  const depois = (em) => { const e = N.novoEstado(); N.aplicar(e, qs, resp('2027-01-01T20:00:00.000-03:00')); return N.aplicar(e, qs, resp(em)).vence; };
+  const prazo = Date.parse('2027-01-06T20:00:00-03:00');
+  assert.equal(depois('2027-01-05T23:59:00.000-03:00'), prazo); // véspera: não estica
+  assert.ok(depois('2027-01-06T00:01:00.000-03:00') > prazo); // começo do dia: já conta
+  // O mesmo instante, gravado num aparelho em outro fuso, ainda é véspera.
+  assert.equal(depois('2027-01-05T22:01:00.000-05:00'), prazo);
+  const rev = { vence: prazo };
+  assert.equal(N.venceu(rev, Date.parse('2027-01-05T23:59:00-03:00'), -180), false);
+  assert.equal(N.venceu(rev, Date.parse('2027-01-06T00:00:00-03:00'), -180), true);
+  assert.equal(N.diasAte(prazo, Date.parse('2027-01-05T23:59:00-03:00'), -180), 1);
+});
+
+test('recálculo dá o mesmo resultado em qualquer fuso', () => {
+  const rs = [['A', '2027-01-01T20:00:00.000-03:00'], ['A', '2027-01-06T00:30:00.000-03:00'], ['B', '2027-01-20T01:00:00.000Z'], ['A', '2027-01-21T23:30:00.000-05:00']]
+    .map(([l, em]) => ({ u: 'ana', q: q1.id, r: l, em }));
+  const antes = process.env.TZ;
+  const res = ['America/Sao_Paulo', 'Asia/Tokyo', 'UTC'].map((tz) => { process.env.TZ = tz; return N.calcular(mapa(q1), [...rs].reverse()); });
+  if (antes === undefined) delete process.env.TZ; else process.env.TZ = antes;
+  assert.deepEqual(res[0], res[1]);
+  assert.deepEqual(res[0], res[2]);
+});
+
+test('carimbo guarda o fuso e o mesmo instante; data sem fuso não vale', () => {
+  for (const f of [-180, 0, 330, -210]) assert.deepEqual(N.instante(N.carimbo(T0, f)), { t: T0, fuso: f });
+  assert.equal(N.carimbo(T0, -180), '2027-01-01T09:00:00.000-03:00');
+  for (const ruim of ['ontem', '2027-01-01', '2027-01-01T10:00:00', '2027-99-01T10:00:00Z', 5, null]) assert.equal(N.instante(ruim), null);
+});
+
 test('fila: vencidas primeiro, depois Elo mais próximo', () => {
   const q3 = questao(3), q4 = questao(4);
   const qs = mapa(q1, q2, q3, q4);
@@ -98,6 +128,36 @@ test('importação: ponto e vírgula, aspas, quebras de linha, repetidas e recus
   assert.deepEqual(recusadas.map((x) => x.linha), [5, 6, 9]);
   assert.match(recusadas[0].motivo, /repetida/);
   assert.equal(N.importarCSV(csv, edital, boas.map(N.impressao), 'ana').boas.length, 0);
+});
+
+test('importação: colunas desconhecidas, repetidas ou texto fora delas', () => {
+  const ler = (csv) => N.importarCSV(csv, edital, [], 'ana');
+  assert.throws(() => ler('disciplina;enunciado;alternativa_a;alternativa_b;gabarito\netica;Oi?;x;y;C\n'), /alternativa_a, alternativa_b/);
+  assert.throws(() => ler('disciplina;enunciado;A;B;gabarito;Gabarito\netica;Oi?;x;y;A;B\n'), /repetidas: gabarito/);
+  assert.equal(ler('disciplina;enunciado;A;B;gabarito;;\netica;Oi?;x;y;A;;\n').boas.length, 1);
+  assert.match(ler('disciplina;enunciado;A;B;gabarito\netica;Oi; tudo?;x;y;A\n').recusadas[0].motivo, /fora das colunas/);
+});
+
+test('importação: nomes do edital e nomes que existem em mais de um perfil', () => {
+  const ler = (d) => N.importarCSV(`disciplina;enunciado;A;B;gabarito\n${d};Oi?;x;y;A\n`, edital, [], 'ana');
+  for (const [nome, id] of [['Supervisão do Sistema Financeiro Nacional e do Sistema de Pagamentos Brasileiro', 'supervisao'], ['Direito Administrativo', 'direito'], ['Direito Penal', 'direito'], ['Matemática', 'rlm']]) {
+    assert.equal(ler(nome).boas[0]?.assuntos[0], id, nome);
+  }
+  for (const [nome, ...opcoes] of [['Finanças', 'Finanças (Supervisão)', 'Finanças (Política Econômica)'], ['Estatística', 'Estatística e Econometria', 'Probabilidade, estatística, econometria e inferência']]) {
+    const { boas, recusadas } = ler(nome);
+    assert.equal(boas.length, 0);
+    for (const o of opcoes) {
+      assert.ok(recusadas[0].motivo.includes(`"${o}"`), recusadas[0].motivo);
+      assert.equal(ler(o).boas.length, 1, o); // o que a mensagem manda escrever é aceito
+    }
+  }
+  assert.match(ler('constructor').recusadas[0].motivo, /não está no edital/);
+});
+
+test('impressão: ignora formatação e pontuação, mas não sinais matemáticos', () => {
+  const igual = (a, b) => N.impressao(questao(1, { enunciado: a })) === N.impressao(questao(1, { enunciado: b }));
+  for (const [a, b] of [['<b>Olá</b>, mundo!?', 'ola mundo!'], ['5 − 3x', '5 - 3x'], ['a “b” c.', 'a b c']]) assert.ok(igual(a, b), `${a} = ${b}`);
+  for (const [a, b] of [['5 - 3x', '5 + 3x'], ['x < 3 e y > 2', 'x 2'], ['x < 3 e y >', 'x'], ['x = 3', 'x ≠ 3'], ['1,5', '15'], ['2(x+1)', '2x+1'], ['p → q', 'p ↔ q']]) assert.ok(!igual(a, b), `${a} ≠ ${b}`);
 });
 
 test('o modelo de planilha é importável', () => {
