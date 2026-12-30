@@ -565,8 +565,7 @@ function comoConseguir() {
   tela.replaceChildren(el('h2', {}, 'Como conseguir a chave'),
     el('ol', { className: 'passos' },
       el('li', {}, 'As questões ficam no GitHub, um site gratuito. Crie uma conta nele e avise quem cuida do grupo, para receber o convite.'),
-      el('li', {}, 'Antes de aceitar o convite, ligue a verificação em duas etapas (além da senha, o GitHub pede um código do seu celular). Abra ', el('a', { href: 'https://github.com/settings/security', target: '_blank', rel: 'noopener' }, 'a página de segurança da sua conta'), ', toque em "Enable two-factor authentication" e siga as instruções; dá para receber o código por aplicativo ou por SMS. Guarde os códigos de recuperação que aparecem no fim: são eles que abrem a conta se você perder o celular.'),
-      el('li', {}, 'Aceite o convite, que chega por e-mail e vale 7 dias. Sem a verificação em duas etapas, o GitHub não deixa aceitar. Se o prazo passou, peça outro a quem cuida do grupo.'),
+      el('li', {}, 'Aceite o convite, que chega por e-mail e vale 7 dias. Se o prazo passou, peça outro a quem cuida do grupo.'),
       el('li', {}, 'Abra a ', el('a', { href: criar, target: '_blank', rel: 'noopener' }, 'página de criação da chave'), ', que já vem quase toda preenchida.'),
       el('li', {}, `Em "Repository access", escolha "Only select repositories" e marque só ${repo}.`),
       el('li', {}, 'Toque em "Generate token" e copie o código que aparece.'),
@@ -597,7 +596,7 @@ async function iniciar() {
     u = undefined;
     if (e.status === 401) return entrar(localStorage.getItem('token') && 'Essa chave não foi aceita. Confira se copiou o código inteiro.');
     tela.replaceChildren(el('div', { className: 'vazio' }, el('p', {}, 'Não foi possível abrir as questões. ' + (e.message ?? '')),
-      e.semAcesso ? el('p', {}, `Primeiro, confira se você aceitou o convite do grupo: ele chega por e-mail, vale 7 dias e só pode ser aceito com a verificação em duas etapas ligada na sua conta do GitHub. Se já aceitou, o mais provável é que quem cuida do grupo ainda não tenha aprovado a chave: espere e tente de novo. Se já aprovou, pode ter faltado marcar ${D.REPO.split('/')[1]} ao criar a chave: crie outra.`) : '',
+      e.semAcesso ? el('p', {}, `Primeiro, confira se você aceitou o convite do grupo: ele chega por e-mail e vale 7 dias. Se já aceitou, o mais provável é que quem cuida do grupo ainda não tenha aprovado a chave: espere e tente de novo. Se já aprovou, pode ter faltado marcar ${D.REPO.split('/')[1]} ao criar a chave: crie outra.`) : '',
       el('button', { className: 'botao leve', type: 'button', onclick: iniciar }, 'Tentar de novo'),
       e.semAcesso ? el('p', {}, el('button', { className: 'link', type: 'button', onclick: () => entrar() }, 'Usar outra chave')) : ''));
   }

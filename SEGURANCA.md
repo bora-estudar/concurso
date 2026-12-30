@@ -28,7 +28,7 @@ Se um dia o Tailscale for necessário: a política inicial libera tudo entre tod
 | Código malicioso aprovado por engano | as chaves do site, portanto só o repositório de dados | o código roda no navegador, não no sistema |
 | Agente de IA isolado | a pasta do código | ver abaixo |
 
-**Limites que ficam:** todos os membros podem alterar os dados uns dos outros, porque o plano gratuito não oferece proteção de ramo em repositório privado. O histórico normalmente mostra a conta que fez cada envio, mas quem tem a chave de outra pessoa grava como ela. A conta dona da organização é a mais sensível: use verificação em duas etapas.
+**Limites que ficam:** todos os membros podem alterar os dados uns dos outros, porque o plano gratuito não oferece proteção de ramo em repositório privado. O histórico normalmente mostra a conta que fez cada envio, mas quem tem a chave de outra pessoa grava como ela. A verificação em duas etapas não é exigida dos amigos: basta a senha de um deles vazar para alguém ler, alterar ou apagar questões e respostas pela conta dele, o que não abre caminho para os computadores nem para o código do site. A conta dona da organização é a mais sensível e precisa das duas etapas.
 
 ## Agentes de IA
 
@@ -77,7 +77,7 @@ Para usar, na pasta do projeto:
 
 A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
 
-1. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono; em "Member privileges", tudo desmarcado em "Repository creation".
+1. Na organização: permissão básica "No permission"; em "Authentication security", "Require two-factor authentication" desmarcada (só a conta dona precisa ter duas etapas, ligadas na própria conta); chaves clássicas bloqueadas; chaves restritas com aprovação do dono; em "Member privileges", tudo desmarcado em "Repository creation".
 2. `concurso-dados`, **privado**: enviar o ramo `main` de `dados/`, com as respostas já dadas na versão local, e desligar o Actions. Antes, na versão local, espere aparecer "Salvo" e **pare de responder nela**: o que for respondido ali depois deste commit não chega ao site. A pasta em `progresso/` precisa ter o nome da sua conta no GitHub. Na pasta do projeto:
 
        git -C dados add progresso &&
@@ -107,9 +107,10 @@ A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: c
 Mande a cada um o link do passo a passo, https://bora-estudar.github.io/concurso/#chave, que cobre estas etapas na ordem:
 
 1. Criar a conta no GitHub.
-2. Ligar a verificação em duas etapas, em https://github.com/settings/security, e guardar os códigos de recuperação. A organização exige: sem isso, o GitHub não deixa aceitar o convite.
-3. Aceitar o convite, que chega por e-mail e vence em 7 dias.
-4. Criar a chave e colar no site.
+2. Aceitar o convite, que chega por e-mail e vence em 7 dias.
+3. Criar a chave e colar no site.
+
+A verificação em duas etapas é opcional, mas recomendada: https://github.com/settings/security.
 
 A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
 
