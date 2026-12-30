@@ -41,21 +41,18 @@ Uma sessão comum de agente roda como o usuário do computador e alcança tudo q
 
 A mudança chega aos outros só depois que uma pessoa lê o que mudou e envia, **fora** do isolamento. Não rode código novo do agente fora dele antes dessa leitura.
 
-O agente pode gravar na pasta `.git` do projeto e, com isso, falsear o que o Git mostra ali. Por isso, leia e envie por uma cópia que ele não alcança, criada uma vez (quem fez a primeira publicação já a tem):
+O agente pode gravar na pasta `.git` do projeto e, com isso, falsear o que o Git mostra ali. Por isso, leia e envie por uma cópia que ele não alcança, criada uma vez (quem fez a primeira publicação, em "Publicação", já a tem):
 
     git clone --no-checkout https://github.com/bora-estudar/concurso.git ~/concurso-revisao
 
 A cada envio, de dentro de `~/concurso-revisao`, com o caminho do projeto no lugar de `PROJETO`:
 
-    git fetch origin && git fetch --no-tags PROJETO main && LESS=FX git diff --no-color --text origin/main FETCH_HEAD
+    git fetch origin && git fetch --no-tags PROJETO main
+    LESS=FX git log --reverse -p -m --text --no-color --format='%h %an <%ae> | %cn <%ce>%n%B' origin/main..FETCH_HEAD
 
-Confira também a identidade dos commits, que fica pública e deve ser só `bora-estudar`:
+Aparece cada commit, do mais antigo ao mais novo: identidade, mensagem inteira e o que mudou. Leia todos até o fim (`q` sai), porque o histórico inteiro fica público, até o arquivo que um commit inclui e o seguinte apaga. A identidade deve ser só `bora-estudar`. Se estiver tudo certo:
 
-    git log --format='%h %an <%ae> | %cn <%ce> | %s' origin/main..FETCH_HEAD
-
-Leia até o fim. Se estiver tudo certo:
-
-    git push origin FETCH_HEAD:main
+    git push origin FETCH_HEAD:refs/heads/main
 
 Vai exatamente o que foi lido, mesmo que o agente mude algo nesse meio-tempo. `--text` mostra arquivos marcados como binários, e `LESS=FX` com `--no-color` impede que códigos de cor escondam texto.
 
@@ -81,16 +78,40 @@ Para usar, na pasta do projeto:
 A organização `bora-estudar` é exclusiva deste projeto. Ela é necessária: chaves restritas a um repositório não funcionam para colaborador de repositório pessoal.
 
 1. Na organização: permissão básica "No permission"; verificação em duas etapas obrigatória; chaves clássicas bloqueadas; chaves restritas com aprovação do dono; em "Member privileges", tudo desmarcado em "Repository creation".
-2. `concurso-dados`, **privado**: enviar o conteúdo de `dados/` ao ramo `main` e desligar o Actions.
-3. `concurso`, **público** (exigência do Pages gratuito): enviar só o código, a partir de `~/concurso-revisao`. Só o dono envia; os amigos sugerem por pull request. Ativar uma regra em `main` contra apagar e reescrever o histórico.
+2. `concurso-dados`, **privado**: enviar o ramo `main` de `dados/`, com as respostas já dadas na versão local, e desligar o Actions. Antes, na versão local, espere aparecer "Salvo" e **pare de responder nela**: o que for respondido ali depois deste commit não chega ao site. A pasta em `progresso/` precisa ter o nome da sua conta no GitHub. Na pasta do projeto:
+
+       git -C dados add progresso &&
+       git -C dados commit -m "Respostas da versão local" &&
+       git -C dados push https://github.com/bora-estudar/concurso-dados.git main
+
+   Não use `--mirror` nem `--all`: iriam junto referências internas de outros programas.
+3. `concurso`, **público** (exigência do Pages gratuito): enviar só o código. Na primeira vez, com o repositório ainda vazio e o caminho completo do projeto no lugar de `PROJETO`:
+
+       git clone --no-checkout https://github.com/bora-estudar/concurso.git ~/concurso-revisao &&
+       cd ~/concurso-revisao &&
+       git fetch --no-tags PROJETO main &&
+       LESS=FX git log --reverse -p -m --text --no-color --format='%h %an <%ae> | %cn <%ce>%n%B' FETCH_HEAD
+
+   Leia como em "Agentes de IA". Se estiver tudo certo:
+
+       git push origin FETCH_HEAD:refs/heads/main
+
+   Daí em diante, valem os comandos de "Agentes de IA". Só o dono envia; os amigos sugerem por pull request. Em Settings > Rules > Rulesets, ativar uma regra para `main` com "Restrict deletions" e "Block force pushes", contra apagar e reescrever o histórico.
 4. Ligar o Pages em `main`, pasta `/docs`. O site fica em https://bora-estudar.github.io/concurso/. Depois, em "Member privileges", desmarcar "Pages creation": todos os sites da organização têm o mesmo endereço de base e dividem o armazenamento do navegador, então a página de um membro poderia ler as chaves guardadas por este site.
-5. Convidar os amigos como membros, com permissão Write só em `concurso-dados`, e testar com duas contas antes de avisar o grupo.
+5. Convidar os amigos como membros (o convite vence em 7 dias; se passar, envie outro), com permissão Write só em `concurso-dados`, e testar com duas contas antes de avisar o grupo.
 
 **O que fica público:** o código, o histórico e a conta de quem envia. Os commits usam a identidade da organização, mas a página "Activity" do repositório e a API do GitHub mostram qual conta fez cada push. Quem abre um pull request também aparece, com o nome e o e-mail gravados nos commits dele.
 
 ### Entrada de cada pessoa
 
-Aceitar o convite da organização e seguir o passo a passo da tela de entrada do site, em "Como conseguir a minha chave" (dá para mandar o link direto: https://bora-estudar.github.io/concurso/#chave). A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
+Mande a cada um o link do passo a passo, https://bora-estudar.github.io/concurso/#chave, que cobre estas etapas na ordem:
+
+1. Criar a conta no GitHub.
+2. Ligar a verificação em duas etapas, em https://github.com/settings/security, e guardar os códigos de recuperação. A organização exige: sem isso, o GitHub não deixa aceitar o convite.
+3. Aceitar o convite, que chega por e-mail e vence em 7 dias.
+4. Criar a chave e colar no site.
+
+A chave vale 130 dias, só para `concurso-dados`, e o dono precisa aprová-la em Settings > Personal access tokens > Pending requests.
 
 Perdeu o celular? Apague a chave em Settings > Developer settings e crie outra.
 
