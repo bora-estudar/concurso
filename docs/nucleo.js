@@ -92,10 +92,26 @@ export function calcular(questoes, respostas) {
   return estado;
 }
 
+// ---------- Leitura do repositório ----------
+
+// Quanto tempo a última leitura vale: pouco no Grupo, que compara o que os outros fizeram; algumas horas no resto.
+const MINUTO = 6e4;
+export const VALIDADE = 180 * MINUTO, VALIDADE_GRUPO = 3 * MINUTO;
+export const desatualizada = (lidaEm, tela, agora = Date.now()) => agora - lidaEm >= (tela === 'grupo' ? VALIDADE_GRUPO : VALIDADE);
+
+// Junta listas de respostas sem repetir: a mesma pode estar no repositório, no aparelho e na memória.
+export function unir(...listas) {
+  const vistas = new Set();
+  return listas.flat().filter((r) => {
+    const k = chave(r.u, r.em + '|' + r.q);
+    return !vistas.has(k) && vistas.add(k);
+  });
+}
+
 // ---------- Grupo ----------
 
 // Da maior pontuação para a menor. Vale o número inteiro que aparece na tela: iguais dividem a posição (1, 1, 3) e ficam em
-// ordem alfabética. Quem ainda não respondeu vai para o fim, sem posição.
+// ordem alfabética. Quem não tem pontuação (null) vai para o fim, sem posição.
 function classificar(itens) {
   const lista = itens.map((i) => ({ ...i, pontos: i.pontos === null ? null : Math.round(i.pontos) }))
     .sort((a, b) => (b.pontos ?? -Infinity) - (a.pontos ?? -Infinity) || a.u.localeCompare(b.u));
@@ -110,7 +126,8 @@ export function rankingDisciplina(estado, d, pessoas) {
 // Só as disciplinas de todos os perfis: a mesma régua para todo mundo.
 export const comuns = (edital) => edital.disciplinas.filter((d) => d.perfis.length === Object.keys(edital.perfis).length);
 
-// Média das pontuações nas disciplinas comuns, com o peso das questões no edital. `respostas` soma todas as disciplinas.
+// Média das pontuações nas disciplinas comuns, com o peso das questões no edital; null para quem não respondeu nenhuma delas,
+// ainda que tenha respondido outras. `respostas` soma todas as disciplinas.
 export function rankingGeral(estado, edital, pessoas) {
   const base = comuns(edital), peso = base.reduce((s, d) => s + d.questoes, 0);
   return classificar(pessoas.map((u) => ({

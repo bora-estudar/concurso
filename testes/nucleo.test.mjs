@@ -75,6 +75,17 @@ test('carimbo guarda o fuso e o mesmo instante; data sem fuso não vale', () => 
   for (const ruim of ['ontem', '2027-01-01', '2027-01-01T10:00:00', '2027-99-01T10:00:00Z', 5, null]) assert.equal(N.instante(ruim), null);
 });
 
+test('leitura: o Grupo vence em minutos, as outras abas em horas', () => {
+  const min = 6e4;
+  assert.deepEqual([2, 4, 179, 181].map((m) => N.desatualizada(T0, 'grupo', T0 + m * min)), [false, true, true, true]);
+  for (const aba of ['estudar', 'contribuir']) assert.deepEqual([4, 179, 181].map((m) => N.desatualizada(T0, aba, T0 + m * min)), [false, false, true]);
+});
+
+test('reler não perde a resposta que ainda está no aparelho nem conta duas vezes a já enviada', () => {
+  const enviada = r(q1, 'A', 0), pendente = r(q2, 'B', 1), deOutro = r(q1, 'A', 0, 'bia'), naMemoria = r(q1, 'A', 2);
+  assert.deepEqual(N.unir([{ ...enviada }, deOutro], [pendente], [enviada, { ...pendente }, naMemoria]), [enviada, deOutro, pendente, naMemoria]);
+});
+
 test('ranking por matéria: do maior ao menor, empate divide a posição, quem não respondeu fica no fim', () => {
   const e = N.novoEstado();
   for (const [u, elo] of [['duda', 990], ['caio', 1010.4], ['bia', 1009.6]]) e.pessoas.set(u + '|etica', { elo, respostas: 1, certas: 1 });

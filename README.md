@@ -17,7 +17,7 @@ A aba **Grupo** compara os participantes. **Todos veem os números de todos.**
 
 - **Ranking geral:** média das pontuações nas matérias que caem para todos os perfis, com o peso das questões de cada uma no edital; matéria não estudada conta 1000. As matérias específicas ficam fora porque cada perfil tem as suas.
 - **Por matéria:** a pontuação de cada um na matéria e, ao tocar nela, os acertos por assunto (o principal de cada questão), com as revisões.
-- **Empates e ausentes:** pontuações iguais, arredondadas, dividem a posição. Quem ainda não respondeu fica no fim do ranking geral, sem posição, e não aparece no da matéria.
+- **Empates e ausentes:** pontuações iguais, arredondadas, dividem a posição. Quem nunca respondeu nada não aparece para os outros. Quem só respondeu matérias específicas fica no fim do ranking geral, sem posição. No ranking de uma matéria entra só quem já respondeu questões dela.
 - **Questões respondidas:** respostas por semana (de segunda a domingo) e por mês, com as revisões. Não entram na pontuação.
 
 Para abrir a página é preciso internet. Se a conexão cair com ela já aberta, dá para continuar: as respostas ficam no aparelho e são enviadas quando a conexão volta.

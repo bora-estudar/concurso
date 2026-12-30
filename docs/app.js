@@ -34,11 +34,10 @@ let edital, u, questoes = new Map(), arquivoDe = new Map(), respostas = [], esta
 const nomes = new Map();
 const filtros = JSON.parse(localStorage.getItem('filtros') ?? '{}');
 
-const HORA = 36e5, VALIDADE = 3 * HORA;
 let carregadoEm = 0;
 // Questões puladas ou respondidas há pouco não voltam à fila; depois de algumas horas, podem voltar.
 let vistas = new Map();
-const vista = (id) => Date.now() - vistas.get(id) < VALIDADE;
+const vista = (id) => Date.now() - vistas.get(id) < N.VALIDADE;
 
 const hoje = () => respostas.filter((r) => r.u === u && N.diasAte(Date.parse(r.em)) === 0);
 
@@ -66,24 +65,20 @@ async function recarregar() {
     if (erros.length) problemas.push(`${caminho}: ${typeof q?.enunciado === 'string' ? q.enunciado.slice(0, 60) : 'item ilegível'} — ${erros.join('; ')}`);
     else { questoes.set(q.id, q); arquivoDe.set(q.id, caminho); }
   }
-  const vistasR = new Set();
   // As que já estão na memória ficam: uma pode ter sido enviada enquanto a leitura acontecia.
-  respostas = [...r.respostas, ...D.pendentes(u), ...respostas].filter((x) => {
-    const k = [x.u, x.em, x.q].join('|');
-    return !vistasR.has(k) && vistasR.add(k);
-  });
+  respostas = N.unir(r.respostas, D.pendentes(u), respostas);
   estado = N.calcular(questoes, respostas);
   carregadoEm = Date.now();
 }
 
-// Traz o que mudou em outros aparelhos se a última leitura já tem algumas horas. A questão que está na tela não é trocada.
+// Traz o que mudou em outros aparelhos se a última leitura já venceu; enquanto isso, a tela continua em uso. A questão que está na tela não é trocada.
 let renovando = false;
 async function renovar() {
-  if (!dentro() || renovando || Date.now() - carregadoEm < VALIDADE) return;
+  if (!dentro() || renovando || !N.desatualizada(carregadoEm, telaAtual())) return;
   renovando = true;
   try { await recarregar(); if (dentro()) redesenhar(); } catch (e) {
     if (e.status === 401 && dentro()) entrar('O acesso expirou. Suas respostas estão guardadas neste aparelho.');
-  } finally { renovando = false; } // sem conexão, tenta de novo na próxima volta ou questão
+  } finally { renovando = false; } // sem conexão, tenta de novo na próxima volta, aba ou questão
 }
 
 function redesenhar() {
@@ -278,6 +273,7 @@ let periodo = 'semana';
 
 function grupo() {
   barra.hidden = true;
+  // Você e quem já respondeu alguma questão: quem nunca respondeu nada não aparece para os outros.
   const pessoas = [...new Set([u, ...respostas.map((r) => r.u)])].sort((a, b) => a.localeCompare(b));
   const minhas = [...estado.revisoes].filter(([k]) => k.startsWith(u + '|')).map(([, r]) => N.diasAte(r.vence));
   const materias = edital.disciplinas.filter((d) => pessoas.some((p) => estado.pessoas.has(p + '|' + d.id)));
@@ -299,7 +295,7 @@ function rankingGeral(pessoas) {
     el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Pessoa'), el('th', { scope: 'col' }, 'Pontuação'), el('th', { scope: 'col' }, 'Respondidas'))),
     el('tbody', {}, ...N.rankingGeral(estado, edital, pessoas).map((i) => el('tr', { className: i.u === u ? 'eu' : '' },
       el('th', { scope: 'row' }, `${i.posicao ? i.posicao + 'º' : '–'} ${chamar(i.u)}`), el('td', {}, String(i.pontos ?? '–')), el('td', {}, String(i.respostas)))))),
-  el('p', { className: 'meta nota' }, `A pontuação é a média das matérias que caem para todos os perfis (${N.comuns(edital).map((d) => d.nome).join(', ')}), com o peso de cada uma na prova. Matéria não estudada conta ${N.ELO.inicial}. As respondidas somam todas as matérias, com as revisões.`));
+  el('p', { className: 'meta nota' }, `A pontuação é a média das matérias que caem para todos os perfis (${N.comuns(edital).map((d) => d.nome).join(', ')}), com o peso de cada uma na prova. Matéria não estudada conta ${N.ELO.inicial}; quem não respondeu nenhuma delas fica no fim, sem posição. As respondidas somam todas as matérias, com as revisões.`));
 }
 
 function materia(d, pessoas) {
@@ -521,7 +517,9 @@ function comoConseguir() {
   const criar = `https://github.com/settings/personal-access-tokens/new?name=concurso&target_name=${dono}&contents=write&expires_in=130`;
   tela.replaceChildren(el('h2', {}, 'Como conseguir a chave'),
     el('ol', { className: 'passos' },
-      el('li', {}, 'As questões ficam no GitHub, um site gratuito. Crie uma conta nele e aceite o convite do grupo, que chega por e-mail.'),
+      el('li', {}, 'As questões ficam no GitHub, um site gratuito. Crie uma conta nele e avise quem cuida do grupo, para receber o convite.'),
+      el('li', {}, 'Antes de aceitar o convite, ligue a verificação em duas etapas (além da senha, o GitHub pede um código do seu celular). Abra ', el('a', { href: 'https://github.com/settings/security', target: '_blank', rel: 'noopener' }, 'a página de segurança da sua conta'), ', toque em "Enable two-factor authentication" e siga as instruções; dá para receber o código por aplicativo ou por SMS. Guarde os códigos de recuperação que aparecem no fim: são eles que abrem a conta se você perder o celular.'),
+      el('li', {}, 'Aceite o convite, que chega por e-mail e vale 7 dias. Sem a verificação em duas etapas, o GitHub não deixa aceitar. Se o prazo passou, peça outro a quem cuida do grupo.'),
       el('li', {}, 'Abra a ', el('a', { href: criar, target: '_blank', rel: 'noopener' }, 'página de criação da chave'), ', que já vem quase toda preenchida.'),
       el('li', {}, `Em "Repository access", escolha "Only select repositories" e marque só ${repo}.`),
       el('li', {}, 'Toque em "Generate token" e copie o código que aparece.'),
@@ -537,6 +535,7 @@ function navegar() {
   for (const a of $('abas').children) a.hash === '#' + nome ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   scrollTo(0, 0);
   TELAS[nome]();
+  renovar();
 }
 addEventListener('hashchange', () => { dentro() ? navegar() : entrar(); });
 
@@ -551,7 +550,7 @@ async function iniciar() {
     u = undefined;
     if (e.status === 401) return entrar(localStorage.getItem('token') && 'Essa chave não foi aceita. Confira se copiou o código inteiro.');
     tela.replaceChildren(el('div', { className: 'vazio' }, el('p', {}, 'Não foi possível abrir as questões. ' + (e.message ?? '')),
-      e.semAcesso ? el('p', {}, `O mais provável é que quem cuida do grupo ainda não tenha aprovado a chave: espere e tente de novo. Se já aprovou, pode ter faltado marcar ${D.REPO.split('/')[1]} ao criar a chave: crie outra.`) : '',
+      e.semAcesso ? el('p', {}, `Primeiro, confira se você aceitou o convite do grupo: ele chega por e-mail, vale 7 dias e só pode ser aceito com a verificação em duas etapas ligada na sua conta do GitHub. Se já aceitou, o mais provável é que quem cuida do grupo ainda não tenha aprovado a chave: espere e tente de novo. Se já aprovou, pode ter faltado marcar ${D.REPO.split('/')[1]} ao criar a chave: crie outra.`) : '',
       el('button', { className: 'botao leve', type: 'button', onclick: iniciar }, 'Tentar de novo'),
       e.semAcesso ? el('p', {}, el('button', { className: 'link', type: 'button', onclick: () => entrar() }, 'Usar outra chave')) : ''));
   }
