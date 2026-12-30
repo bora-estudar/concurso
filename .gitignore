@@ -1,0 +1,16 @@
+*
+!*/
+!.gitignore
+!.gitattributes
+!*.md
+!*.html
+!*.css
+!*.js
+!*.mjs
+!*.json
+!*.webmanifest
+!*.svg
+!*.csv
+!*.py
+# As questões ficam em outro repositório, privado.
+/dados/

@@ -1,0 +1,12 @@
+{
+  "network": {
+    "allowedDomains": ["api.anthropic.com", "claude.ai", "platform.claude.com"],
+    "deniedDomains": []
+  },
+  "filesystem": {
+    "denyRead": ["/home", "/media", "/mnt", "/srv", "/tmp", "/var/tmp", "/var/lib", "/run/user", "./dados"],
+    "allowRead": [".", "~/.claude-concurso", "~/.gitconfig", "~/.local/bin/claude", "~/.local/lib/node_modules/@anthropic-ai", "/tmp/claude", "/var/tmp/concurso-srt"],
+    "allowWrite": [".", "~/.claude-concurso", "/tmp/claude"],
+    "denyWrite": ["./agente.json", "./.claude", "./dados"]
+  }
+}

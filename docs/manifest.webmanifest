@@ -1,0 +1,9 @@
+{
+  "name": "Concurso BCB",
+  "short_name": "Concurso",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fafaf8",
+  "theme_color": "#fafaf8",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

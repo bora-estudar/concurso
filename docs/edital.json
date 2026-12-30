@@ -1,0 +1,1685 @@
+{
+ "concurso": "Auditor do Banco Central do Brasil",
+ "banca": "FGV",
+ "prova": "2027-04-11",
+ "perfis": {
+  "1": "Supervisão",
+  "2": "Política Econômica",
+  "3": "Inteligência de Dados",
+  "4": "Segurança Cibernética"
+ },
+ "disciplinas": [
+  {
+   "id": "portugues",
+   "nome": "Língua Portuguesa",
+   "perfis": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "questoes": 10,
+   "assuntos": [
+    {
+     "id": "portugues.1",
+     "nome": "Compreensão e interpretação de textos de gêneros variados",
+     "texto": "1. Compreensão e interpretação de textos de gêneros variados."
+    },
+    {
+     "id": "portugues.2",
+     "nome": "Reconhecimento de tipos e gêneros textuais",
+     "texto": "2 Reconhecimento de tipos e gêneros textuais."
+    },
+    {
+     "id": "portugues.3",
+     "nome": "Domínio da ortografia oficial",
+     "texto": "3 Domínio da ortografia oficial."
+    },
+    {
+     "id": "portugues.4",
+     "nome": "Domínio dos mecanismos de coesão textual",
+     "texto": "4 Domínio dos mecanismos de coesão textual. 4.1 Emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual. 4.2 Emprego de tempos e modos verbais."
+    },
+    {
+     "id": "portugues.5",
+     "nome": "Domínio da estrutura morfossintática do período",
+     "texto": "5 Domínio da estrutura morfossintática do período. 5.1 Emprego das classes de palavras. 5.2 Relações de coordenação entre orações e entre termos da oração. 5.3 Relações de subordinação entre orações e entre termos da oração. 5.4 Emprego dos sinais de pontuação. 5.5 Concordância verbal e nominal. 5.6 Regência verbal e nominal. 5.7 Emprego do sinal indicativo de crase. 5.8 Colocação dos pronomes átonos."
+    },
+    {
+     "id": "portugues.6",
+     "nome": "Reescrita de frases e parágrafos do texto",
+     "texto": "6 Reescrita de frases e parágrafos do texto. 6.1 Significação das palavras. 6.2 Substituição de palavras ou de trechos de texto. 6.3 Reorganização da estrutura de orações e de períodos do texto. 6.4 Reescrita de textos de diferentes gêneros e níveis de formalidade."
+    }
+   ]
+  },
+  {
+   "id": "ingles",
+   "nome": "Língua Inglesa",
+   "perfis": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ingles.1",
+     "nome": "Compreensão e interpretação de textos em língua inglesa",
+     "texto": "1. Compreensão e interpretação de textos em língua inglesa."
+    },
+    {
+     "id": "ingles.2",
+     "nome": "Vocabulário e estruturas gramaticais relevantes à construção dos sentidos do texto",
+     "texto": "1.1. Vocabulário e estruturas gramaticais relevantes à construção dos sentidos do texto."
+    },
+    {
+     "id": "ingles.3",
+     "nome": "Identificação de ideias principais e secundárias",
+     "texto": "1.2. Identificação de ideias principais e secundárias."
+    },
+    {
+     "id": "ingles.4",
+     "nome": "Identificação de informações explícitas e implícitas e realização de inferências",
+     "texto": "1.3. Identificação de informações explícitas e implícitas e realização de inferências."
+    },
+    {
+     "id": "ingles.5",
+     "nome": "Relações entre informações e ideias apresentadas em um mesmo texto ou em textos distintos",
+     "texto": "1.4. Relações entre informações e ideias apresentadas em um mesmo texto ou em textos distintos."
+    }
+   ]
+  },
+  {
+   "id": "rlm",
+   "nome": "Raciocínio Lógico Matemático",
+   "perfis": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "rlm.1",
+     "nome": "Lógica",
+     "texto": "Lógica: proposições, conectivos, equivalências lógicas, quantificadores e predicados."
+    },
+    {
+     "id": "rlm.2",
+     "nome": "Conjuntos e suas operações, diagramas",
+     "texto": "Conjuntos e suas operações, diagramas."
+    },
+    {
+     "id": "rlm.3",
+     "nome": "Números inteiros, racionais e reais e suas operações, porcentagem e juros",
+     "texto": "Números inteiros, racionais e reais e suas operações, porcentagem e juros."
+    },
+    {
+     "id": "rlm.4",
+     "nome": "Proporcionalidade direta e inversa",
+     "texto": "Proporcionalidade direta e inversa."
+    },
+    {
+     "id": "rlm.5",
+     "nome": "Medidas de comprimento, área, volume, massa e tempo",
+     "texto": "Medidas de comprimento, área, volume, massa e tempo."
+    },
+    {
+     "id": "rlm.6",
+     "nome": "Estrutura lógica de relações arbitrárias entre pessoas, lugares, objetos ou eventos fictícios",
+     "texto": "Estrutura lógica de relações arbitrárias entre pessoas, lugares, objetos ou eventos fictícios; dedução de novas informações das relações fornecidas e avaliação das condições usadas para estabelecer a estrutura daquelas relações."
+    },
+    {
+     "id": "rlm.7",
+     "nome": "Compreensão e análise da lógica de uma situação, utilizando as funções intelectuais",
+     "texto": "Compreensão e análise da lógica de uma situação, utilizando as funções intelectuais: raciocínio verbal, raciocínio matemático, raciocínio sequencial, orientação espacial e temporal, formação de conceitos, discriminação de elementos."
+    },
+    {
+     "id": "rlm.8",
+     "nome": "Compreensão de dados apresentados em gráficos e tabelas",
+     "texto": "Compreensão de dados apresentados em gráficos e tabelas."
+    },
+    {
+     "id": "rlm.9",
+     "nome": "Raciocínio lógico envolvendo problemas aritméticos, geométricos e matriciais",
+     "texto": "Raciocínio lógico envolvendo problemas aritméticos, geométricos e matriciais."
+    },
+    {
+     "id": "rlm.10",
+     "nome": "Problemas de contagem e noções de probabilidade",
+     "texto": "Problemas de contagem e noções de probabilidade."
+    },
+    {
+     "id": "rlm.11",
+     "nome": "Geometria básica",
+     "texto": "Geometria básica: ângulos, triângulos, polígonos, distâncias, proporcionalidade, perímetro e área."
+    },
+    {
+     "id": "rlm.12",
+     "nome": "Noções de estatística",
+     "texto": "Noções de estatística: média, moda, mediana e desvio padrão."
+    },
+    {
+     "id": "rlm.13",
+     "nome": "Plano cartesiano",
+     "texto": "Plano cartesiano: sistema de coordenadas, distância."
+    },
+    {
+     "id": "rlm.14",
+     "nome": "Problemas de lógica e raciocínio",
+     "texto": "Problemas de lógica e raciocínio."
+    }
+   ]
+  },
+  {
+   "id": "etica",
+   "nome": "Legislação e Ética",
+   "perfis": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "etica.1",
+     "nome": "Princípios Éticos da Administração Pública",
+     "texto": "1. Princípios Éticos da Administração Pública: 1.1 Princípios constitucionais da Administração Pública. 1.2 Moralidade administrativa e interesse público. 1.3 Probidade e integridade. 1.4 Conflito de interesses."
+    },
+    {
+     "id": "etica.2",
+     "nome": "Responsabilidade e Regime Funcional do Servidor Público",
+     "texto": "2. Responsabilidade e Regime Funcional do Servidor Público: 2.1 Deveres e vedações. 2.2 Responsabilização administrativa, civil e penal. 2.3 Processo administrativo disciplinar e sanções."
+    },
+    {
+     "id": "etica.3",
+     "nome": "Improbidade Administrativa",
+     "texto": "3. Improbidade Administrativa: 3.1 Atos de improbidade administrativa. 3.2 Responsabilização por atos de improbidade. 3.3 Aplicação da legislação em situações concretas."
+    },
+    {
+     "id": "etica.4",
+     "nome": "Responsabilização de Pessoas Jurídicas por Atos Contra a Administração Pública",
+     "texto": "4. Responsabilização de Pessoas Jurídicas por Atos Contra a Administração Pública: 4.1 Responsabilidade objetiva. 4.2 Atos lesivos contra a Administração Pública. 4.3 Acordo de leniência e programas de integridade."
+    },
+    {
+     "id": "etica.5",
+     "nome": "Legislação",
+     "texto": "5. Legislação: 5.1 Lei nº 8.429/1992 e suas alterações (Lei de Improbidade Administrativa). 5.2 Lei nº 12.846/2013 e suas alterações (Lei Anticorrupção). 5.3. Lei nº 8.112/1990 e suas alterações (Institui o Regime Jurídico dos Servidores Públicos Civis da União, das autarquias, inclusive as em regime especial, e das fundações públicas federais)."
+    }
+   ]
+  },
+  {
+   "id": "contabilidade",
+   "nome": "Contabilidade de instituições financeiras",
+   "perfis": [
+    1
+   ],
+   "questoes": 12,
+   "assuntos": [
+    {
+     "id": "contabilidade.1",
+     "nome": "Padrão Contábil das Instituições Reguladas pelo Banco Central do Brasil (Cosif)",
+     "texto": "1. Padrão Contábil das Instituições Reguladas pelo Banco Central do Brasil (Cosif): 1.1. Obrigatoriedade e âmbito de aplicação. 1.2. Objetivo e Estrutura. 1.3. Elenco e função das contas. 1.4. Documentos."
+    },
+    {
+     "id": "contabilidade.2",
+     "nome": "Regulação contábil aplicada às Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central e demais instituições autorizadas a funcionar pelo Banco Central do Brasil: 2.1",
+     "texto": "2. Regulação contábil aplicada às Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central e demais instituições autorizadas a funcionar pelo Banco Central do Brasil: 2.1. Princípios gerais. 2.2. Instrumentos financeiros. 2.3. Arrendamento mercantil. 2.4. Ativos não financeiros mantidos para venda. 2.5. Outros ativos não financeiros. 2.6. Avaliação de investimentos e combinação de negócios. 2.7. Ativo imobilizado. 2.8. Ativo intangível. 2.9. Ativos e passivos fiscais. 2.10. Provisões, passivos, contingências passivas e contingências ativas. 2.11. Pagamento Baseado em Ações. 2.12. Obrigações sociais e trabalhistas. 2.13. Patrimônio líquido e remuneração do capital próprio. 2.14. Demonstrações financeiras de divulgação. 2.15. Documentos contábeis de remessa. 2.16. Conglomerado prudencial. 2.17. Balancete combinado do sistema cooperativo. 2.18. Auditoria cooperativa. 2.19. Grupos de consórcio. 2.20. Empresas em liquidação extrajudicial. 2.21. Auditoria independente. 2.22 Auditoria interna, controles internos e supervisão de instituições financeiras."
+    },
+    {
+     "id": "contabilidade.3",
+     "nome": "Pronunciamentos técnicos CPC recepcionados pelo Banco Central e/ou pelo Conselho Monetário Nacional: 3.1",
+     "texto": "3. Pronunciamentos técnicos CPC recepcionados pelo Banco Central e/ou pelo Conselho Monetário Nacional: 3.1. Pronunciamento Técnico CPC 00 (R2) – Estrutura Conceitual para Relatório Financeiro. 3.2. Pronunciamento Técnico CPC 01 (R1) – Redução ao Valor Recuperável de Ativos. 3.3. Pronunciamento Técnico CPC 03 (R2) – Demonstração dos Fluxos de Caixa. 3.4. Pronunciamento Técnico CPC 05 (R1) – Divulgação sobre Partes Relacionadas. Pronunciamento CPC 06 (R2) - Arrendamentos. 3.5. Pronunciamento Técnico CPC 10 (R1) – Pagamento Baseado em Ações. 3.6. Pronunciamento Técnico CPC 23 – Políticas Contábeis, Mudança de Estimativa e Retificação de Erro. 3.7. Pronunciamento Técnico CPC 24 – Evento Subsequente. 3.8. Pronunciamento Técnico CPC 25 - Provisões, Passivos Contingentes e Ativos Contingentes. 3.9. Pronunciamento Técnico CPC 28 - Propriedade para Investimento. 3.10. Pronunciamento Técnico CPC 33 (R1) – Benefícios a Empregados. 3.11. Pronunciamento Técnico CPC 41 – Resultado por Ação. 3.12. Pronunciamento Técnico CPC 46 – Mensuração do Valor Justo. 3.13. Pronunciamento Técnico CPC 47 - Receita de Contrato com Cliente."
+    },
+    {
+     "id": "contabilidade.4",
+     "nome": "Resolução CMN nº 4.924 de 24 de junho de 2021 e alterações",
+     "texto": "4. Resolução CMN nº 4.924 de 24 de junho de 2021 e alterações."
+    },
+    {
+     "id": "contabilidade.5",
+     "nome": "Análise das demonstrações financeiras",
+     "texto": "5. Análise das demonstrações financeiras. 5.1 Análise vertical e horizontal. 5.2 Indicadores de liquidez. 5.3 Indicadores de endividamento. 5.4 Indicadores de rentabilidade. 5.5 Indicadores de lucratividade."
+    }
+   ]
+  },
+  {
+   "id": "supervisao",
+   "nome": "Supervisão do SFN e do SPB",
+   "perfis": [
+    1
+   ],
+   "questoes": 12,
+   "assuntos": [
+    {
+     "id": "supervisao.1",
+     "nome": "Regulação de acesso, constituição, organização e funcionamento de instituições autorizadas a funcionar pelo Banco Central: 1.1 Requisitos para constituição e autorização para funcionamento de instituições autorizadas a funcionar pelo Banco Central",
+     "texto": "1. Regulação de acesso, constituição, organização e funcionamento de instituições autorizadas a funcionar pelo Banco Central: 1.1 Requisitos para constituição e autorização para funcionamento de instituições autorizadas a funcionar pelo Banco Central. 1.2 Limite mínimo de capital social e de patrimônio líquido das instituições autorizadas a funcionar pelo Banco Central. Regulação sobre a organização e o funcionamento das instituições autorizadas a funcionar pelo Banco Central."
+    },
+    {
+     "id": "supervisao.2",
+     "nome": "Regulação Prudencial",
+     "texto": "2. Regulação Prudencial: 2.1. Segmentação prudencial. 2.2. Princípios fundamentais de Basileia para supervisão bancária efetiva. 2.3. Governança corporativa. 2.4. Padrões internacionais para requerimento de capital. 2.5. Apuração dos requerimentos mínimos de patrimônio de referência (PR), de nível I e de capital principal e sobre o adicional de capital principal (ACP). 2.6. Apuração da Razão de Alavancagem (RA). 2.8. Apuração do capital principal, patrimônio de referência (PR) nível I e nível II. 2.9. Riscos financeiros. 2.9.1 Risco de crédito 2.9.2. Risco de mercado 2.9.3. Risco de liquidez. 2.9.4. Risco de taxa de juros na carteira bancária. 2.10. Riscos não financeiros. 2.10.1. Risco operacional 2.10.2. Risco cibernético. 2.10.3. Risco de terceiros. 2.10.4. Risco social, ambiental e climático. 2.11. Gerenciamento integrado de riscos. 2.12. Apuração do indicador de Liquidez de Curto Prazo (LCR) e do indicador de Liquidez de Longo Prazo (NSFR). 2.13. Divulgação do relatório de Pilar 3. 2.14. Medidas prudenciais preventivas."
+    },
+    {
+     "id": "supervisao.3",
+     "nome": "Análise e interpretação de demonstrações financeiras de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central",
+     "texto": "3. Análise e interpretação de demonstrações financeiras de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central."
+    },
+    {
+     "id": "supervisao.4",
+     "nome": "Proteção do consumidor financeiro",
+     "texto": "4. Proteção do consumidor financeiro: relacionamento com clientes e usuários e práticas de oferta e contratação de produtos e serviços financeiros."
+    },
+    {
+     "id": "supervisao.5",
+     "nome": "Sistema de Pagamentos Brasileiro de pagamento",
+     "texto": "5. Sistema de Pagamentos Brasileiro de pagamento. 5.1. Princípios para Infraestruturas do Mercado Financeiro (CPMI-IOSCO). 5.2. Câmaras e Prestadores de Serviços de Compensação e Liquidação (Lei nº 10.214, de 27 de março de 2001). 5.3. Arranjos de pagamento e instituições de pagamento (Lei nº 12.865, de 9 de outubro de 2013 e alterações)."
+    },
+    {
+     "id": "supervisao.6",
+     "nome": "Inovação financeira",
+     "texto": "6. Inovação financeira: 6.1 Pix: arranjo de pagamentos instantâneos e o papel do Banco Central como instituidor e operador da infraestrutura de liquidação. 6.2. Open Finance: conceito e objetivos. 6.3. Tokenização, moeda digital de banco central, ativos virtuais e stablecoins."
+    },
+    {
+     "id": "supervisao.7",
+     "nome": "Prevenção à lavagem de dinheiro e ao financiamento do terrorismo nas instituições supervisionadas: conhecimento do cliente, monitoramento e comunicação de operações suspeitas",
+     "texto": "7. Prevenção à lavagem de dinheiro e ao financiamento do terrorismo nas instituições supervisionadas: conhecimento do cliente, monitoramento e comunicação de operações suspeitas; e avaliação da efetividade dos controles. (Lei nº 9.613/1998 e alterações)."
+    },
+    {
+     "id": "supervisao.8",
+     "nome": "Intervenção e liquidação extrajudicial de instituições financeiras (Lei nº 6.024/1974 e alterações)",
+     "texto": "8. Intervenção e liquidação extrajudicial de instituições financeiras (Lei nº 6.024/1974 e alterações)."
+    },
+    {
+     "id": "supervisao.9",
+     "nome": "Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492/1986 e alterações)",
+     "texto": "9. Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492/1986 e alterações)"
+    },
+    {
+     "id": "supervisao.10",
+     "nome": "Sistema de Pagamentos Brasileiros (Lei nº 10.214/2001 e alterações)",
+     "texto": "8. Sistema de Pagamentos Brasileiros (Lei nº 10.214/2001 e alterações)"
+    },
+    {
+     "id": "supervisao.11",
+     "nome": "Novo marco legal do câmbio (Lei nº 14.286/2021 e alterações)",
+     "texto": "10. Novo marco legal do câmbio (Lei nº 14.286/2021 e alterações)"
+    },
+    {
+     "id": "supervisao.12",
+     "nome": "Segurança cibernética e contratação de serviços de processamento e armazenamento de dados (Resolução CMN nº 4.893/2021 e alterações)",
+     "texto": "12. Segurança cibernética e contratação de serviços de processamento e armazenamento de dados (Resolução CMN nº 4.893/2021 e alterações)."
+    }
+   ]
+  },
+  {
+   "id": "direito",
+   "nome": "Direito administrativo, comercial, empresarial e penal",
+   "perfis": [
+    1
+   ],
+   "questoes": 20,
+   "assuntos": [
+    {
+     "id": "direito.1",
+     "nome": "Administrativo: Direitos e deveres da Administração",
+     "texto": "Administrativo: 1. Direitos e deveres da Administração."
+    },
+    {
+     "id": "direito.2",
+     "nome": "Administrativo: Direitos e deveres do Administrado",
+     "texto": "2. Direitos e deveres do Administrado."
+    },
+    {
+     "id": "direito.3",
+     "nome": "Administrativo: Impedimentos e Suspeição",
+     "texto": "3. Impedimentos e Suspeição."
+    },
+    {
+     "id": "direito.4",
+     "nome": "Administrativo: Do Processo Administrativo e sua revisão (Lei nº 9.784, de 29 de janeiro de 1999)",
+     "texto": "4. Do Processo Administrativo e sua revisão (Lei nº 9.784, de 29 de janeiro de 1999)."
+    },
+    {
+     "id": "direito.5",
+     "nome": "Administrativo: Processo administrativo sancionador no Sistema Financeiro Nacional e no Sistema de Pagamentos Brasileiro: infrações, penalidades e instrumentos de supervisão (Lei nº 13.506, de 13 de novembro de 2017)",
+     "texto": "5. Processo administrativo sancionador no Sistema Financeiro Nacional e no Sistema de Pagamentos Brasileiro: infrações, penalidades e instrumentos de supervisão (Lei nº 13.506, de 13 de novembro de 2017). Princípios)"
+    },
+    {
+     "id": "direito.6",
+     "nome": "Administrativo: Penalidades aplicáveis à atividade sancionadora",
+     "texto": "6. Penalidades aplicáveis à atividade sancionadora: legalidade, tipicidade, culpabilidade, proporcionalidade, motivação, contraditório, ampla defesa e segurança jurídica. Dosimetria das penalidades. Medidas coercitivas e acautelatórias, multa cominatória, termo de compromisso e acordo administrativo em processo de supervisão. Prescrição da pretensão punitiva."
+    },
+    {
+     "id": "direito.7",
+     "nome": "Administrativo: Competências do Conselho Monetário Nacional e do Banco Central do Brasilàs instituições do Sistema Financeiro Nacional (Lei nº 4.595, de 31 de dezembro de 1964) e autonomia do Banco Central do Brasil (Lei Complementar nº 179, de 24 de fevereiro de 2021)",
+     "texto": "6. Competências do Conselho Monetário Nacional e do Banco Central do Brasilàs instituições do Sistema Financeiro Nacional (Lei nº 4.595, de 31 de dezembro de 1964) e autonomia do Banco Central do Brasil (Lei Complementar nº 179, de 24 de fevereiro de 2021)."
+    },
+    {
+     "id": "direito.8",
+     "nome": "Administrativo: Conselho de Recursos do Sistema Financeiro Nacional",
+     "texto": "7. 7. Conselho de Recursos do Sistema Financeiro Nacional: atribuições e estrutura (Lei 9.609, de 19 de fevereiro de 1998; Decreto 91.152, de 15 de março de 1985 e Decreto 1.935, de 20 de junho de 1996)."
+    },
+    {
+     "id": "direito.9",
+     "nome": "Administrativo: Conselho de controle de atividades financeiras - COAF",
+     "texto": "8. Conselho de controle de atividades financeiras - COAF: atribuições e estrutura (Lei 9.613, de 3 de março de 1998, e Lei nº 13.974 de 7 de janeiro de 2020)."
+    },
+    {
+     "id": "direito.10",
+     "nome": "Administrativo: Sigilo das operações de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: disposições (Lei Complementar nº 105, de 10 de janeiro de 2001)",
+     "texto": "9. Sigilo das operações de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: disposições (Lei Complementar nº 105, de 10 de janeiro de 2001)."
+    },
+    {
+     "id": "direito.11",
+     "nome": "Administrativo: Sistema Nacional de Cooperativismo de Crédito (Lei Complementar nº 130, de 17 de abril de 2009)",
+     "texto": "10. Sistema Nacional de Cooperativismo de Crédito (Lei Complementar nº 130, de 17 de abril de 2009)."
+    },
+    {
+     "id": "direito.12",
+     "nome": "Administrativo: Arranjos e instituições de pagamento integrantes do Sistema de Pagamentos Brasileiro (Lei nº 12.865, de 9 de outubro de 2013)",
+     "texto": "11. Arranjos e instituições de pagamento integrantes do Sistema de Pagamentos Brasileiro (Lei nº 12.865, de 9 de outubro de 2013). Comercial e Empresarial:"
+    },
+    {
+     "id": "direito.13",
+     "nome": "Comercial: Sociedades por ações (Lei nº 6.404, de 15 de dezembro de 1976)",
+     "texto": "1. Sociedades por ações (Lei nº 6.404, de 15 de dezembro de 1976): companhia aberta e fechada. Constituição. Objeto. Capital social. Acionistas: Direitos e deveres. Acordos de acionistas. Assembleias Gerais. Administração. Governança corporativa e risco. Conselho Fiscal. Operações de reorganização societária: transformação, incorporação, fusão, cisão. Sociedades controladoras, controladas e coligadas. Subsidiária integral. Dissolução e liquidação das sociedades anônimas."
+    },
+    {
+     "id": "direito.14",
+     "nome": "Comercial: Mercado de Capitais e Comissão de Valores (Leis nº 4.728/1965 e Lei nº 6.385/1976)",
+     "texto": "2. Mercado de Capitais e Comissão de Valores (Leis nº 4.728/1965 e Lei nº 6.385/1976):"
+    },
+    {
+     "id": "direito.15",
+     "nome": "Comercial: Sociedades limitadas (Lei nº 10.406, 10 de janeiro de 2002 – Código Civil)",
+     "texto": "3. Sociedades limitadas (Lei nº 10.406, 10 de janeiro de 2002 – Código Civil). Conceito. Regime Jurídico. Contrato. Sócios. Capital. Quotas. Administração. Deliberações. Aumento e redução do capital. Dissolução, liquidação e extinção. Sociedades cooperativas: características e regime jurídico (Lei nº 5.764, de 16 de dezembro de 1971). Direitos e deveres dos sócios. Órgãos sociais. Dissolução e liquidação. Ato cooperativo."
+    },
+    {
+     "id": "direito.16",
+     "nome": "Comercial: Falência, recuperação judicial e extrajudicial",
+     "texto": "4. Falência, recuperação judicial e extrajudicial: normas gerais, princípios e disposições da Lei nº 11.101, de 9 de fevereiro de 2005."
+    },
+    {
+     "id": "direito.17",
+     "nome": "Comercial: Regimes especiais de intervenção e liquidação em Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: intervenção, liquidação extrajudicial, administração especial temporária",
+     "texto": "5. Regimes especiais de intervenção e liquidação em Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central: intervenção, liquidação extrajudicial, administração especial temporária. 5.1 Responsabilidade de administradores e de controladores de Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central."
+    },
+    {
+     "id": "direito.18",
+     "nome": "Comercial: Títulos de crédito",
+     "texto": "6. Títulos de crédito. Conceito, Princípios. Características. Classificações. Títulos escriturais ou eletrônicos. Emissão. Circulação. Protesto. Sistema eletrônico de escrituração. Agente escriturador. Atribuições. Competência do BCB. Saque, endosso, aval, aceite, ação cambial, protesto, prescrição. Letra de câmbio, nota promissória, cheque, duplicata cartular (Lei nº 5.474/68) e virtual (Lei nº 13.775/2018). Títulos de crédito rural. Cédula de Crédito Bancário e títulos de crédito imobiliário (Lei nº 10.931, de 2 de agosto de 2004). Letra Financeira (arts. 37 a 43 da Lei nº 12.249, de 11 de junho de 2010). Letra imobiliária garantida – LIG (arts. 63 a 95 da Lei nº 13.097, de 19 de janeiro de 2015). Títulos de financiamento da atividade econômica (notas e cédulas de crédito industrial, comercial, à exportação, conhecimento de depósito e warrant, cédula de produto rural, títulos de crédito do agronegócio – Lei nº 11.076/2004 e suas alterações)."
+    },
+    {
+     "id": "direito.19",
+     "nome": "Comercial: Valores mobiliários (ações, debêntures, nota comercial e nota promissória para distribuição pública, bônus de subscrição)",
+     "texto": "7. Valores mobiliários (ações, debêntures, nota comercial e nota promissória para distribuição pública, bônus de subscrição). Derivativos (Lei nº 12.543, de 8 de dezembro de 2011)."
+    },
+    {
+     "id": "direito.20",
+     "nome": "Comercial: Responsabilidade civil das sociedades em geral e das Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central",
+     "texto": "8. Responsabilidade civil das sociedades em geral e das Instituições Financeiras e demais instituições autorizadas a funcionar pelo Banco Central. Penal:"
+    },
+    {
+     "id": "direito.21",
+     "nome": "Penal: Aplicação da lei penal",
+     "texto": "1. Aplicação da lei penal. Princípios da legalidade e anterioridade. Lei penal no tempo e no espaço."
+    },
+    {
+     "id": "direito.22",
+     "nome": "Penal: Crime",
+     "texto": "2. Crime. Conceito. Relação de causalidade. Superveniência de causa independente. Relevância da omissão. Crime consumado, tentado e impossível. Desistência voluntária e arrependimento eficaz. Arrependimento posterior. Crimes doloso, culposo e preterdoloso. Tipicidade. Erro de tipo e erro de proibição. Coação irresistível e obediência hierárquica."
+    },
+    {
+     "id": "direito.23",
+     "nome": "Penal: Exclusão de ilicitude",
+     "texto": "3. Exclusão de ilicitude."
+    },
+    {
+     "id": "direito.24",
+     "nome": "Penal: Imputabilidade penal",
+     "texto": "4. Imputabilidade penal."
+    },
+    {
+     "id": "direito.25",
+     "nome": "Penal: Concurso de pessoas",
+     "texto": "5. Concurso de pessoas."
+    },
+    {
+     "id": "direito.26",
+     "nome": "Penal: Ação penal pública e privada",
+     "texto": "6. Ação penal pública e privada."
+    },
+    {
+     "id": "direito.27",
+     "nome": "Penal: Extinção da punibilidade",
+     "texto": "7. Extinção da punibilidade."
+    },
+    {
+     "id": "direito.28",
+     "nome": "Penal: Crimes contra o patrimônio",
+     "texto": "8. Crimes contra o patrimônio."
+    },
+    {
+     "id": "direito.29",
+     "nome": "Penal: Crimes contra a fé pública",
+     "texto": "9. Crimes contra a fé pública."
+    },
+    {
+     "id": "direito.30",
+     "nome": "Penal: Crimes contra a administração pública",
+     "texto": "10. Crimes contra a administração pública."
+    },
+    {
+     "id": "direito.31",
+     "nome": "Penal: Crimes contra as finanças públicas",
+     "texto": "11. Crimes contra as finanças públicas."
+    },
+    {
+     "id": "direito.32",
+     "nome": "Penal: Crimes de “lavagem” ou ocultação de bens, direitos e valores (Lei nº 9.613, de 3 de março de 1998)",
+     "texto": "12. Crimes de “lavagem” ou ocultação de bens, direitos e valores (Lei nº 9.613, de 3 de março de 1998)."
+    },
+    {
+     "id": "direito.33",
+     "nome": "Penal: Crimes de sonegação fiscal e contra a ordem tributária",
+     "texto": "13. Crimes de sonegação fiscal e contra a ordem tributária."
+    },
+    {
+     "id": "direito.34",
+     "nome": "Penal: Crimes contra a ordem econômica",
+     "texto": "14. Crimes contra a ordem econômica."
+    },
+    {
+     "id": "direito.35",
+     "nome": "Penal: Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492, de 16 de junho de 1986)",
+     "texto": "15. Crimes contra o Sistema Financeiro Nacional (Lei nº 7.492, de 16 de junho de 1986)."
+    },
+    {
+     "id": "direito.36",
+     "nome": "Penal: Crime de quebra de sigilo bancário (Lei Complementar nº 105, de 10 de janeiro de 2001)",
+     "texto": "16. Crime de quebra de sigilo bancário (Lei Complementar nº 105, de 10 de janeiro de 2001)."
+    },
+    {
+     "id": "direito.37",
+     "nome": "Penal: Crimes falimentares",
+     "texto": "17. Crimes falimentares."
+    }
+   ]
+  },
+  {
+   "id": "financas-sup",
+   "nome": "Finanças (Supervisão)",
+   "perfis": [
+    1
+   ],
+   "questoes": 16,
+   "assuntos": [
+    {
+     "id": "financas-sup.1",
+     "nome": "Instrumentos financeiros",
+     "texto": "1. Instrumentos financeiros: títulos públicos federais; títulos de dívida emitidos por instituições financeiras; instrumentos de captação bancária; debêntures; notas comerciais; ações ordinárias e preferenciais; instrumentos de securitização; características, remuneração, riscos e liquidez dos instrumentos financeiros."
+    },
+    {
+     "id": "financas-sup.2",
+     "nome": "Mercados financeiros",
+     "texto": "2. Mercados financeiros: mercado monetário, de crédito, de capitais e cambial; mercado primário e secundário; mercados organizados e de balcão; bolsas de valores; participantes e intermediários; tipos de ordens; margem de garantia; infraestruturas do mercado financeiro, contraparte central e sistemas de liquidação."
+    },
+    {
+     "id": "financas-sup.3",
+     "nome": "Fundamentos de risco e retorno",
+     "texto": "3. Fundamentos de risco e retorno: relação entre risco e retorno; risco sistemático e não sistemático; retorno nominal e real; retorno simples e composto; retorno esperado e realizado; aversão ao risco; diversificação de investimentos."
+    },
+    {
+     "id": "financas-sup.4",
+     "nome": "Teoria de carteiras",
+     "texto": "4. Teoria de carteiras: retorno esperado, variância e covariância de ativos e carteiras; correlação; fronteira eficiente; carteiras eficientes e não eficientes; minimização de riscos."
+    },
+    {
+     "id": "financas-sup.5",
+     "nome": "Modelos de precificação de ativos",
+     "texto": "5. Modelos de precificação de ativos: Capital Asset Pricing Model (CAPM); beta; risco sistemático; hipótese dos mercados eficientes; noções de arbitragem financeira e avaliação de preços de ações."
+    },
+    {
+     "id": "financas-sup.6",
+     "nome": "Taxas de juros e renda fixa",
+     "texto": "6. Taxas de juros e renda fixa: valor presente e valor futuro; taxas nominais e reais; taxas à vista e a termo; estrutura a termo das taxas de juros; curva de rendimentos; precificação de títulos de renda fixa; marcação a mercado; duration e convexidade; gestão de carteiras de renda fixa; Asset Liability Management (ALM)."
+    },
+    {
+     "id": "financas-sup.7",
+     "nome": "Instrumentos derivativos",
+     "texto": "7. Instrumentos derivativos: contratos futuros, a termo, opções e swaps; características e precificação; derivativos de taxas de juros, moedas e commodities; operações de hedge, especulação e arbitragem; riscos de mercado e de contraparte."
+    },
+    {
+     "id": "financas-sup.8",
+     "nome": "Gestão do risco de mercado",
+     "texto": "8. Gestão do risco de mercado: Value at Risk (VaR); Expected Shortfall (ES); análise de sensibilidade; testes de estresse; análise de cenários; backtesting; risco de taxa de juros na carteira bancária (IRRBB)."
+    },
+    {
+     "id": "financas-sup.9",
+     "nome": "Gestão do risco de crédito",
+     "texto": "9. Gestão do risco de crédito: risco de crédito e de contraparte; probabilidade de inadimplência (PD); perda em caso de inadimplência (LGD); exposição no momento da inadimplência (EAD); perda esperada e não esperada; modelos de rating e credit scoring; concentração de crédito; provisões para perdas esperadas."
+    },
+    {
+     "id": "financas-sup.10",
+     "nome": "Gestão integrada de riscos em instituições financeiras",
+     "texto": "10. Gestão integrada de riscos em instituições financeiras: identificação, mensuração, monitoramento e controle de riscos; apetite e tolerância ao risco; limites operacionais; risco de concentração; gerenciamento integrado de riscos."
+    },
+    {
+     "id": "financas-sup.11",
+     "nome": "Gestão de capital e adequação de capital",
+     "texto": "11. Gestão de capital e adequação de capital: capital regulatório; Patrimônio de Referência (PR); ativos ponderados pelo risco (RWA); Índice de Basileia; requerimentos mínimos de capital; alavancagem financeira."
+    },
+    {
+     "id": "financas-sup.12",
+     "nome": "Gestão de liquidez",
+     "texto": "12. Gestão de liquidez: risco de liquidez de financiamento e de mercado; gestão de ativos e passivos; descasamentos de prazos; indicadores de liquidez; Liquidity Coverage Ratio (LCR); Net Stable Funding Ratio (NSFR); planos de contingência de liquidez."
+    },
+    {
+     "id": "financas-sup.13",
+     "nome": "Risco operacional e tecnológico",
+     "texto": "13. Risco operacional e tecnológico: conceitos e mensuração do risco operacional; falhas de processos, pessoas e sistemas; fraudes; riscos tecnológicos e cibernéticos; continuidade de negócios; risco de modelos e validação de modelos internos."
+    },
+    {
+     "id": "financas-sup.14",
+     "nome": "Securitização e transferência de riscos",
+     "texto": "14. Securitização e transferência de riscos: fundamentos e estruturas das operações de securitização; companhias securitizadoras; CRI, CRA e FIDC; estruturação, distribuição e riscos das operações; transferência, retenção e mitigação de riscos; resseguro e retrocessão; mercado internacional de resseguros; mecanismos internacionais de securitização e transferência de riscos (Insurance-Linked Securities – ILS; Catastrophe Bonds; estruturas sidecars; Life Settlements)."
+    },
+    {
+     "id": "financas-sup.15",
+     "nome": "Economia da intermediação financeira e fundamentos da regulação",
+     "texto": "15. Economia da intermediação financeira e fundamentos da regulação: funções do sistema financeiro; intermediação financeira; transformação de prazos, liquidez e riscos; assimetria de informação; seleção adversa; risco moral; custos de transação; criação de moeda bancária; modelos de negócios das instituições financeiras."
+    },
+    {
+     "id": "financas-sup.16",
+     "nome": "Estabilidade financeira e risco sistêmico",
+     "texto": "16. Estabilidade financeira e risco sistêmico: corridas bancárias; risco sistêmico e contágio; interconectividade entre instituições financeiras; instituições sistemicamente importantes; emprestador de última instância; sistemas de garantia de créditos (FGC e FGCoop); mecanismos de prevenção e enfrentamento de crises financeiras."
+    },
+    {
+     "id": "financas-sup.17",
+     "nome": "Concorrência e estrutura do sistema financeiro",
+     "texto": "17. Concorrência e estrutura do sistema financeiro: mercados de dois lados; efeitos de rede; concorrência e contestabilidade; barreiras à entrada; economias de escala e escopo; concentração bancária; concorrência e inovação financeira."
+    },
+    {
+     "id": "financas-sup.18",
+     "nome": "Finanças digitais e inovação financeira",
+     "texto": "18. Finanças digitais e inovação financeira: fintechs e modelos de negócios digitais; instituições de pagamento; Open Finance; sistemas de pagamentos instantâneos; tecnologia blockchain; tokenização de ativos financeiros e ativos do mundo real (Real World Assets – RWA); ativos virtuais e criptoativos; stablecoins; moedas digitais de bancos centrais (Central Bank Digital Currencies – CBDCs); plataformas digitais de intermediação financeira; impactos das tecnologias digitais sobre a concorrência, a intermediação financeira, a gestão de riscos e a estabilidade do Sistema Financeiro Nacional."
+    }
+   ]
+  },
+  {
+   "id": "macro",
+   "nome": "Macroeconomia",
+   "perfis": [
+    2
+   ],
+   "questoes": 20,
+   "assuntos": [
+    {
+     "id": "macro.1",
+     "nome": "Contabilidade nacional e indicadores macroeconômicos",
+     "texto": "1 Contabilidade nacional e indicadores macroeconômicos. Agregados e identidades básicas das contas nacionais. Índices de preços e indicadores de atividade econômica e do mercado de trabalho. Produto potencial e hiato do produto."
+    },
+    {
+     "id": "macro.2",
+     "nome": "Principais modelos macroeconômicos",
+     "texto": "2 Principais modelos macroeconômicos: modelo clássico, modelos novo-keynesianos, modelo IS-LM, modelos de oferta e demanda agregadas; modelos de crescimento (Solow e Ramsey); modelos de escolha intertemporal (consumo, investimento, gastos do governo e conta corrente)."
+    },
+    {
+     "id": "macro.3",
+     "nome": "Política monetária",
+     "texto": "3 Política monetária: regras versus discricionariedade; credibilidade e inconsistência temporal da política monetária; regra de Taylor, políticas convencionais e não convencionais; objetivos e instrumentos; canais de transmissão da política monetária; regimes de metas para a inflação."
+    },
+    {
+     "id": "macro.4",
+     "nome": "Política fiscal",
+     "texto": "4 Política fiscal. Restrição orçamentária do governo. Déficit e dívida pública. Resultado primário e resultado nominal. Multiplicadores fiscais. Dinâmica e sustentabilidade da dívida pública. Interação entre as políticas fiscal e monetária. Dominância fiscal."
+    },
+    {
+     "id": "macro.5",
+     "nome": "Macroeconomia de economias abertas",
+     "texto": "5 Macroeconomia de economias abertas. Mercados de bens e financeiros em economias abertas. Balanço de pagamentos e contas externas. Modelo Mundell-Fleming. Paridades coberta e descoberta de taxas de juros. Regimes cambiais e taxas de câmbio nominal, real e de equilíbrio; termos de troca. Paridade de poder de compra. Taxa de câmbio real e transmissão cambial para a inflação (exchange rate pass-through)."
+    },
+    {
+     "id": "macro.6",
+     "nome": "Curva de Phillips e suas diferentes formulações, expectativas racionais e inflação",
+     "texto": "6 Curva de Phillips e suas diferentes formulações, expectativas racionais e inflação."
+    },
+    {
+     "id": "macro.7",
+     "nome": "Teoria dos ciclos econômicos reais",
+     "texto": "7 Teoria dos ciclos econômicos reais."
+    },
+    {
+     "id": "macro.8",
+     "nome": "Mercado de trabalho – determinação dos salários nos modelos clássico e novo-keynesiano e taxa natural de desemprego",
+     "texto": "8 Mercado de trabalho – determinação dos salários nos modelos clássico e novo-keynesiano e taxa natural de desemprego. Taxa de desemprego não aceleradora da inflação (NAIRU)."
+    }
+   ]
+  },
+  {
+   "id": "micro",
+   "nome": "Microeconomia",
+   "perfis": [
+    2
+   ],
+   "questoes": 10,
+   "assuntos": [
+    {
+     "id": "micro.1",
+     "nome": "Teoria do consumidor",
+     "texto": "1 Teoria do consumidor. Teoria da firma."
+    },
+    {
+     "id": "micro.2",
+     "nome": "Modelos de competição imperfeita",
+     "texto": "2 Modelos de competição imperfeita. Monopólio, concorrência monopolística e oligopólio. Modelos de Cournot e Bertrand."
+    },
+    {
+     "id": "micro.3",
+     "nome": "Teoria dos jogos e leilões",
+     "texto": "3 Teoria dos jogos e leilões. Equilíbrio de Nash."
+    },
+    {
+     "id": "micro.4",
+     "nome": "Falhas de mercado",
+     "texto": "4 Falhas de mercado: informação assimétrica, seleção adversa e risco moral (moral hazard). Externalidades e bens públicos."
+    },
+    {
+     "id": "micro.5",
+     "nome": "Equilíbrio geral, lei de Walras e eficiência de Pareto",
+     "texto": "5 Equilíbrio geral, lei de Walras e eficiência de Pareto. Teoremas fundamentais da economia do bem-estar."
+    },
+    {
+     "id": "micro.6",
+     "nome": "Bem-estar social",
+     "texto": "6 Bem-estar social."
+    }
+   ]
+  },
+  {
+   "id": "financas-eco",
+   "nome": "Finanças (Política Econômica)",
+   "perfis": [
+    2
+   ],
+   "questoes": 10,
+   "assuntos": [
+    {
+     "id": "financas-eco.1",
+     "nome": "Instrumentos e operações dos mercados financeiros e de capitais",
+     "texto": "1. Instrumentos e operações dos mercados financeiros e de capitais: títulos públicos; títulos de dívida privada; instrumentos de captação bancária; securitização; operações compromissadas; depósitos a prazo e depósitos interfinanceiros; ações; fundos de investimento; contratos futuros, a termo, swaps e opções; derivativos de crédito; mercados primário e secundário; mercados organizados e de balcão; formação de preços, liquidez e negociação de ativos financeiros."
+    },
+    {
+     "id": "financas-eco.2",
+     "nome": "Eficiência dos mercados financeiros",
+     "texto": "2. Eficiência dos mercados financeiros: hipóteses de eficiência dos mercados (formas fraca, semiforte e forte); formação de preços e incorporação de informações; expectativas dos agentes; arbitragem e limites à arbitragem; anomalias de mercado; estratégias de investimento; finanças comportamentais e seus efeitos sobre as decisões dos agentes e os preços dos ativos."
+    },
+    {
+     "id": "financas-eco.3",
+     "nome": "Teoria de carteiras",
+     "texto": "3. Teoria de carteiras: relação entre risco e retorno; retorno esperado; variância, desvio-padrão e covariância; seleção de investimentos pelo critério média-variância; diversificação e redução do risco não sistemático; fronteira eficiente; funções de utilidade e aversão ao risco; ativo livre de risco e composição de carteiras."
+    },
+    {
+     "id": "financas-eco.4",
+     "nome": "Precificação de ativos financeiros",
+     "texto": "4. Precificação de ativos financeiros: Modelo de Precificação de Ativos Financeiros (CAPM) e suas extensões; risco sistemático, beta e prêmio de risco; Modelo de Precificação por Arbitragem (APT); modelos multifatoriais de precificação de ativos; relação entre risco, retorno esperado e preços dos ativos financeiros."
+    },
+    {
+     "id": "financas-eco.5",
+     "nome": "Estrutura a termo das taxas de juros",
+     "texto": "5. Estrutura a termo das taxas de juros: teorias da estrutura a termo das taxas de juros; taxas de juros à vista (spot) e a termo (forward); taxas nominais e reais; formação, inclinação e deslocamentos da curva de juros; expectativas de inflação; prêmio de risco e prêmio de prazo; relação entre expectativas de política monetária e estrutura a termo das taxas de juros."
+    },
+    {
+     "id": "financas-eco.6",
+     "nome": "Mercado de renda fixa",
+     "texto": "6. Mercado de renda fixa: precificação de títulos de renda fixa; valor presente dos fluxos financeiros; relação entre taxas de juros e preços dos títulos; marcação a mercado; gestão de carteiras de renda fixa; duration e convexidade; sensibilidade dos preços dos ativos às variações nas taxas de juros."
+    },
+    {
+     "id": "financas-eco.7",
+     "nome": "Risco nos mercados financeiros",
+     "texto": "7. Risco nos mercados financeiros: volatilidade e medidas de dispersão dos retornos financeiros; risco de mercado, risco de crédito e risco de liquidez; Value at Risk (VaR) e Expected Shortfall (ES); testes de estresse e análise de cenários; relação entre riscos financeiros, preços dos ativos e condições de financiamento."
+    },
+    {
+     "id": "financas-eco.8",
+     "nome": "Intermediação financeira e mercado de crédito",
+     "texto": "8. Intermediação financeira e mercado de crédito: funções econômicas da intermediação financeira e alocação de recursos; oferta e demanda de crédito; condições de financiamento e custo do crédito; spread bancário, conceito, componentes e determinantes econômicos; assimetria de informações, seleção adversa e risco moral; racionamento de crédito, garantias e restrições financeiras; concorrência e concentração bancária; canal de crédito da política monetária; canal de empréstimos bancários e canal do balanço patrimonial; acelerador financeiro e efeitos das condições de crédito sobre consumo, investimento e atividade econômica."
+    },
+    {
+     "id": "financas-eco.9",
+     "nome": "Mercados financeiros internacionais",
+     "texto": "9. Mercados financeiros internacionais: mercado de câmbio e formação da taxa de câmbio; fluxos internacionais de capitais; investimentos de portfólio e investimento direto; paridade coberta e descoberta da taxa de juros; diferenciais de juros e prêmios de risco; alocação internacional de recursos; integração dos mercados financeiros; condições financeiras globais; volatilidade dos fluxos de capitais, crises financeiras internacionais e contágio."
+    },
+    {
+     "id": "financas-eco.10",
+     "nome": "Inovação e transformação digital nos mercados financeiros",
+     "texto": "10. Inovação e transformação digital nos mercados financeiros: fintechs, instituições de pagamento e plataformas digitais de intermediação financeira; Open Finance; inovação nos serviços financeiros; ativos digitais, criptoativos, stablecoins e tokenização de ativos; moedas digitais de bancos centrais (CBDCs), incluindo o Drex; efeitos da inovação financeira sobre a concorrência, a inclusão financeira, a intermediação e a transmissão da política monetária."
+    }
+   ]
+  },
+  {
+   "id": "econometria",
+   "nome": "Estatística e Econometria",
+   "perfis": [
+    2
+   ],
+   "questoes": 20,
+   "assuntos": [
+    {
+     "id": "econometria.1",
+     "nome": "Distribuições de probabilidade, esperança matemática, momentos, esperança condicional e teorema de Bayes",
+     "texto": "1 Distribuições de probabilidade, esperança matemática, momentos, esperança condicional e teorema de Bayes."
+    },
+    {
+     "id": "econometria.2",
+     "nome": "Teoria assintótica",
+     "texto": "2 Teoria assintótica. Lei dos grandes números. Teorema Central do Limite. Convergência em probabilidade e em distribuição."
+    },
+    {
+     "id": "econometria.3",
+     "nome": "Inferência",
+     "texto": "3 Inferência: Estimação pontual e intervalar. Intervalos de confiança; Testes de hipóteses."
+    },
+    {
+     "id": "econometria.4",
+     "nome": "Econometria. Regressão simples e múltipla",
+     "texto": "4 Econometria. Regressão simples e múltipla: estimação por mínimos quadrados ordinários e inferência. Pressupostos do modelo clássico de regressão linear e problemas de estimação e inferência: heterocedasticidade, autocorrelação, multicolinearidade e endogeneidade. Estimação por outros métodos: mínimos quadrados generalizados, variáveis instrumentais, mínimos quadrados de dois estágios."
+    },
+    {
+     "id": "econometria.5",
+     "nome": "Econometria de dados em painel",
+     "texto": "5 Econometria de dados em painel: modelos de efeitos fixos e aleatórios. Testes de especificação e seleção de modelos."
+    },
+    {
+     "id": "econometria.6",
+     "nome": "Econometria de séries temporais",
+     "texto": "6 Econometria de séries temporais. Processos estocásticos. Modelos ARMA e ARIMA. Estacionariedade e cointegração. Testes de raiz unitária e modelos de correção de erros (VECM). Modelo autorregressivo vetorial (VAR): estimação, inferência, causalidade de Granger e função de resposta ao impulso. Previsão econométrica e avaliação de previsões."
+    }
+   ]
+  },
+  {
+   "id": "dados-bancos",
+   "nome": "Fundamentos, arquitetura, modelagem e bancos de dados",
+   "perfis": [
+    3
+   ],
+   "questoes": 10,
+   "assuntos": [
+    {
+     "id": "dados-bancos.1",
+     "nome": "Conceitos de dado, informação, conhecimento, evidência e inteligência",
+     "texto": "Conceitos de dado, informação, conhecimento, evidência e inteligência; dados estruturados, semiestruturados e não estruturados; dados cadastrais, transacionais, analíticos, geoespaciais, temporais, mestres e de referência."
+    },
+    {
+     "id": "dados-bancos.2",
+     "nome": "Ciclo de vida dos dados",
+     "texto": "Ciclo de vida dos dados: criação, aquisição, ingestão, armazenamento, processamento, uso, compartilhamento, retenção e descarte; fontes internas e externas; dados abertos, públicos e de acesso restrito."
+    },
+    {
+     "id": "dados-bancos.3",
+     "nome": "Metadados técnicos, operacionais e de negócio",
+     "texto": "Metadados técnicos, operacionais e de negócio; catálogo, glossário, dicionário, linhagem, proveniência, rastreabilidade e auditabilidade."
+    },
+    {
+     "id": "dados-bancos.4",
+     "nome": "Arquiteturas e plataformas de dados",
+     "texto": "Arquiteturas e plataformas de dados: data warehouse, data mart, data lake, lakehouse e data mesh; processamento transacional e analítico; arquiteturas híbridas e em nuvem."
+    },
+    {
+     "id": "dados-bancos.5",
+     "nome": "Modelagem conceitual, lógica e física",
+     "texto": "Modelagem conceitual, lógica e física; modelo entidade-relacionamento; entidades, atributos, relacionamentos, cardinalidade, integridade referencial, normalização e desnormalização."
+    },
+    {
+     "id": "dados-bancos.6",
+     "nome": "Modelagem dimensional",
+     "texto": "Modelagem dimensional: fatos, dimensões, esquemas estrela e floco de neve, dimensões lentamente mutáveis e indicadores."
+    },
+    {
+     "id": "dados-bancos.7",
+     "nome": "Bancos relacionais e não relacionais",
+     "texto": "Bancos relacionais e não relacionais: documentos, chave-valor, colunar, grafos, séries temporais, bancos distribuídos e em memória; transações, propriedades ACID, concorrência, bloqueios, recuperação, índices e particionamento."
+    },
+    {
+     "id": "dados-bancos.8",
+     "nome": "SQL",
+     "texto": "SQL: DDL, DML, DQL e DCL; seleção, filtragem, agregação, junções, subconsultas, CTEs, operações de conjunto, funções de texto, data, conversão, agregação e janela; views, tabelas temporárias, procedimentos e funções; planos de execução e otimização de consultas."
+    }
+   ]
+  },
+  {
+   "id": "dados-programacao",
+   "nome": "Programação e engenharia de software aplicada a dados",
+   "perfis": [
+    3
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "dados-programacao.1",
+     "nome": "Lógica de programação",
+     "texto": "Lógica de programação; algoritmos e complexidade; tipos e estruturas de dados; busca, ordenação e hashing; funções, módulos, pacotes, orientação a objetos e programação funcional."
+    },
+    {
+     "id": "dados-programacao.2",
+     "nome": "Python aplicado à coleta, preparação, exploração, análise e modelagem de dados",
+     "texto": "Python aplicado à coleta, preparação, exploração, análise e modelagem de dados; NumPy, pandas, SciPy, statsmodels e scikit-learn; leitura e gravação de arquivos; consumo de APIs; automação, tratamento de exceções, depuração e otimização."
+    },
+    {
+     "id": "dados-programacao.3",
+     "nome": "Programação em R aplicada à coleta, preparação, exploração, análise e modelagem de dados",
+     "texto": "Programação em R aplicada à coleta, preparação, exploração, análise e modelagem de dados; tidyverse (dplyr, tidyr, readr e purrr), data.table, ggplot2, Shiny, caret, tidymodels, forecast, survival e mlr3; leitura e gravação de arquivos; consumo de APIs; automação, tratamento de exceções, depuração e otimização."
+    },
+    {
+     "id": "dados-programacao.4",
+     "nome": "Controle de versão com Git",
+     "texto": "Controle de versão com Git: repositórios, commits, branches, merges, pull requests, code review e resolução de conflitos; organização e documentação de projetos.Testes unitários, de integração, regressão e qualidade de dados; ambientes virtuais, dependências, notebooks e scripts; reprodutibilidade; noções de integração e entrega contínuas, contêineres Docker e orquestração com Kubernetes."
+    }
+   ]
+  },
+  {
+   "id": "dados-engenharia",
+   "nome": "Engenharia, integração e processamento de dados",
+   "perfis": [
+    3
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "dados-engenharia.1",
+     "nome": "ETL e ELT",
+     "texto": "ETL e ELT; extração, transformação, carga, validação, reconciliação e captura de alterações; pipelines em lote, tempo real e streaming; orquestração, agendamento e dependências, inclusive conceitos de Apache Airflow."
+    },
+    {
+     "id": "dados-engenharia.2",
+     "nome": "Integração por arquivos, APIs REST, mensageria e eventos",
+     "texto": "Integração por arquivos, APIs REST, mensageria e eventos; formatos CSV, JSON, XML e Parquet; filas, tópicos, publicação e assinatura; conceitos de Apache Kafka."
+    },
+    {
+     "id": "dados-engenharia.3",
+     "nome": "Processamento distribuído e Big Data",
+     "texto": "Processamento distribuído e Big Data: volume, variedade e velocidade; Apache Spark, RDD, DataFrame, Spark SQL, particionamento, shuffle e avaliação preguiçosa; noções de Hadoop, HDFS, MapReduce, YARN e Hive."
+    },
+    {
+     "id": "dados-engenharia.4",
+     "nome": "Observabilidade de pipelines",
+     "texto": "Observabilidade de pipelines: logs, métricas, alertas e rastreamento; idempotência, repetição, recuperação, escalabilidade, disponibilidade e resiliência; DataOps e operação segura em escala."
+    },
+    {
+     "id": "dados-engenharia.5",
+     "nome": "Computação em nuvem",
+     "texto": "Computação em nuvem: modelos de serviço e implantação, armazenamento, bancos e serviços analíticos gerenciados, serverless, elasticidade, custos, continuidade, portabilidade e conformidade."
+    }
+   ]
+  },
+  {
+   "id": "dados-estatistica",
+   "nome": "Probabilidade, estatística, econometria e inferência",
+   "perfis": [
+    3
+   ],
+   "questoes": 10,
+   "assuntos": [
+    {
+     "id": "dados-estatistica.1",
+     "nome": "População, amostra, parâmetros, estatísticas, tipos de variáveis e escalas",
+     "texto": "População, amostra, parâmetros, estatísticas, tipos de variáveis e escalas; estatística descritiva; medidas de posição, dispersão, forma e associação; distribuições de frequência."
+    },
+    {
+     "id": "dados-estatistica.2",
+     "nome": "Probabilidade, probabilidade condicionada, independência, teorema de Bayes, esperança e variância",
+     "texto": "Probabilidade, probabilidade condicionada, independência, teorema de Bayes, esperança e variância; variáveis aleatórias e distribuições normal, binomial, Poisson, t de Student e qui-quadrado."
+    },
+    {
+     "id": "dados-estatistica.3",
+     "nome": "Amostragem, viés e erro amostral",
+     "texto": "Amostragem, viés e erro amostral; estimação pontual e intervalar; intervalos de confiança; testes de hipóteses paramétricos e não paramétricos; p-valor, erros tipos I e II, significância e poder."
+    },
+    {
+     "id": "dados-estatistica.4",
+     "nome": "Econometria aplicada",
+     "texto": "econometria aplicada: regressão linear simples e múltipla, regressão logística e modelos lineares generalizados; pressupostos, resíduos, multicolinearidade e diagnóstico, dados em painel."
+    },
+    {
+     "id": "dados-estatistica.5",
+     "nome": "Séries temporais",
+     "texto": "Séries temporais: tendência, sazonalidade, estacionariedade e modelos ARIMA."
+    },
+    {
+     "id": "dados-estatistica.6",
+     "nome": "Análise de sobrevivência",
+     "texto": "Análise de sobrevivência: censura, Kaplan-Meier, modelo de Cox."
+    },
+    {
+     "id": "dados-estatistica.7",
+     "nome": "Inferência causal",
+     "texto": "Inferência causal: propensity score matching, diferenças-em-diferenças, regression discontinuity, synthetic control."
+    },
+    {
+     "id": "dados-estatistica.8",
+     "nome": "Desenho de experimentos, testes A/B, métodos de reamostragem, associação, interpretação crítica e comunicação de incertezas",
+     "texto": "Desenho de experimentos, testes A/B, métodos de reamostragem, associação, interpretação crítica e comunicação de incertezas."
+    },
+    {
+     "id": "dados-estatistica.9",
+     "nome": "Probabilidade, probabilidade condicionada, independência, teorema de Bayes, esperança e variância",
+     "texto": "Probabilidade, probabilidade condicionada, independência, teorema de Bayes, esperança e variância; variáveis aleatórias e distribuições normal, binomial, Poisson, t de Student e qui-quadrado; noções de teoria de valores extremos: distribuições generalizadas de valores extremos e de Pareto, excessos acima de um limiar e escolha do limiar."
+    }
+   ]
+  },
+  {
+   "id": "dados-analise",
+   "nome": "Análise, inteligência de negócios e visualização de dados",
+   "perfis": [
+    3
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "dados-analise.1",
+     "nome": "Análise exploratória",
+     "texto": "Análise exploratória: distribuições, relações, padrões, tendências, segmentações, anomalias e análise temporal; tratamento de valores ausentes, extremos, inválidos e duplicados; normalização e padronização."
+    },
+    {
+     "id": "dados-analise.2",
+     "nome": "Formulação e verificação de hipóteses analíticas",
+     "texto": "Formulação e verificação de hipóteses analíticas; construção e validação de indicadores e KPIs de resultado, processo, risco, eficácia, eficiência e efetividade."
+    },
+    {
+     "id": "dados-analise.3",
+     "nome": "Princípios de percepção e representação visual",
+     "texto": "Princípios de percepção e representação visual; seleção de gráficos, escalas, eixos, cores, rótulos e destaques; visualizações estatísticas, temporais e geográficas; acessibilidade e prevenção de distorções."
+    },
+    {
+     "id": "dados-analise.4",
+     "nome": "Business Intelligence e Power BI",
+     "texto": "Business Intelligence e Power BI: modelagem, relacionamentos, medidas e DAX; painéis operacionais, táticos, executivos e estratégicos; interatividade, filtros e detalhamento."
+    },
+    {
+     "id": "dados-analise.5",
+     "nome": "Storytelling com dados",
+     "texto": "Storytelling com dados; comunicação de resultados, riscos, limitações e incertezas para públicos técnicos e executivos; avaliação crítica de estudos, painéis e produtos analíticos."
+    }
+   ]
+  },
+  {
+   "id": "dados-ia",
+   "nome": "Aprendizado de máquina, ciência de dados e inteligência artificial",
+   "perfis": [
+    3
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "dados-ia.1",
+     "nome": "Aprendizado supervisionado, não supervisionado, semissupervisionado e noções de aprendizado por reforço",
+     "texto": "Aprendizado supervisionado, não supervisionado, semissupervisionado e noções de aprendizado por reforço; problemas de classificação, regressão, agrupamento, recomendação e detecção de anomalias."
+    },
+    {
+     "id": "dados-ia.2",
+     "nome": "Preparação e divisão de dados",
+     "texto": "Preparação e divisão de dados; engenharia, seleção e redução de atributos; codificação, normalização e padronização; prevenção de vazamento de dados."
+    },
+    {
+     "id": "dados-ia.3",
+     "nome": "Modelos",
+     "texto": "Modelos: regressão linear e logística, k-NN, naive Bayes, SVM, árvores de decisão, random forest, gradient boosting, XGBoost e LightGBM; k-means, agrupamento hierárquico e DBSCAN; PCA."
+    },
+    {
+     "id": "dados-ia.4",
+     "nome": "Treinamento, validação e teste",
+     "texto": "Treinamento, validação e teste; validação cruzada; ajuste de hiperparâmetros; regularização L1 e L2; sobreajuste, subajuste e compromisso viés-variância."
+    },
+    {
+     "id": "dados-ia.5",
+     "nome": "Métricas de classificação, regressão e agrupamento",
+     "texto": "Métricas de classificação, regressão e agrupamento: matriz de confusão, acurácia, precisão, revocação, especificidade, F1, ROC-AUC, curva precisão-revocação e RMSE; desbalanceamento de classes."
+    },
+    {
+     "id": "dados-ia.6",
+     "nome": "Interpretabilidade e explicabilidade, inclusive importância de atributos e SHAP",
+     "texto": "Interpretabilidade e explicabilidade, inclusive importância de atributos e SHAP; robustez, estabilidade, generalização e mitigação de vieses."
+    },
+    {
+     "id": "dados-ia.7",
+     "nome": "Ciclo de vida de modelos",
+     "texto": "Ciclo de vida de modelos: rastreamento de experimentos, versionamento, implantação, monitoramento, drift de dados e de conceito; conceitos de MLflow e MLOps."
+    },
+    {
+     "id": "dados-ia.8",
+     "nome": "Fundamentos de inteligência artificial, redes neurais e aprendizado profundo",
+     "texto": "Fundamentos de inteligência artificial, redes neurais e aprendizado profundo; backpropagation, funções de ativação, CNN e RNN; noções de PyTorch."
+    },
+    {
+     "id": "dados-ia.9",
+     "nome": "Processamento de linguagem natural",
+     "texto": "Processamento de linguagem natural: tokenização, bag of words, TF-IDF, classificação de texto e reconhecimento de entidades; arquitetura Transformer e mecanismo de atenção."
+    },
+    {
+     "id": "dados-ia.10",
+     "nome": "Modelos de linguagem de grande porte, pré-treinamento, fine-tuning e alinhamento",
+     "texto": "Modelos de linguagem de grande porte, pré-treinamento, fine-tuning e alinhamento; embeddings, similaridade de cosseno, busca semântica e bancos vetoriais."
+    },
+    {
+     "id": "dados-ia.11",
+     "nome": "Geração aumentada por recuperação",
+     "texto": "Geração aumentada por recuperação: chunking, recuperação, reranking, grounding e geração fundamentada; avaliação de RAG e de sistemas generativos."
+    },
+    {
+     "id": "dados-ia.12",
+     "nome": "Engenharia de prompts",
+     "texto": "Engenharia de prompts: aprendizado em contexto, few-shot, saídas estruturadas e critérios de verificação; agentes de IA, uso de ferramentas, memória, planejamento, orquestração e sistemas multiagentes."
+    },
+    {
+     "id": "dados-ia.13",
+     "nome": "IA multimodal e modelos de difusão em nível conceitual",
+     "texto": "IA multimodal e modelos de difusão em nível conceitual; avaliação de respostas, benchmarks e limitações de abordagens automatizadas de avaliação."
+    },
+    {
+     "id": "dados-ia.14",
+     "nome": "Alucinações, erros factuais, vieses, injeção de prompts, vazamento de dados, guardrails, supervisão humana, rastreabilidade e verificação independente de resultados e códigos sugeridos por IA",
+     "texto": "Alucinações, erros factuais, vieses, injeção de prompts, vazamento de dados, guardrails, supervisão humana, rastreabilidade e verificação independente de resultados e códigos sugeridos por IA."
+    }
+   ]
+  },
+  {
+   "id": "dados-governanca",
+   "nome": "Qualidade, governança, privacidade, segurança, ética e IA responsável",
+   "perfis": [
+    3
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "dados-governanca.1",
+     "nome": "Dimensões da qualidade",
+     "texto": "Dimensões da qualidade: exatidão ou acurácia, completude, consistência, validade, unicidade, integridade, atualidade e tempestividade; perfilamento, regras, indicadores e monitoramento."
+    },
+    {
+     "id": "dados-governanca.2",
+     "nome": "Limpeza, padronização, enriquecimento, reconciliação, detecção de anomalias, causa-raiz, gestão de incidentes, controles e trilhas de auditoria",
+     "texto": "Limpeza, padronização, enriquecimento, reconciliação, detecção de anomalias, causa-raiz, gestão de incidentes, controles e trilhas de auditoria; qualidade aplicada a modelos analíticos e de IA."
+    },
+    {
+     "id": "dados-governanca.3",
+     "nome": "Princípios, estruturas e modelos operacionais de governança",
+     "texto": "Princípios, estruturas e modelos operacionais de governança; papéis de data owner, data steward, custodiante e usuário; políticas, padrões, comitês e mecanismos de decisão; fundamentos do DAMA-DMBOK."
+    },
+    {
+     "id": "dados-governanca.4",
+     "nome": "Gestão de metadados, dados mestres e de referência, catálogo, glossário, linhagem, acesso, compartilhamento, ciclo de vida e produtos de dados",
+     "texto": "Gestão de metadados, dados mestres e de referência, catálogo, glossário, linhagem, acesso, compartilhamento, ciclo de vida e produtos de dados."
+    },
+    {
+     "id": "dados-governanca.5",
+     "nome": "Governança de modelos analíticos e de IA",
+     "texto": "Governança de modelos analíticos e de IA; risco de modelos, documentação, validação, monitoramento, prestação de contas, maturidade e geração de valor."
+    },
+    {
+     "id": "dados-governanca.6",
+     "nome": "Lei nº 13.709/2018, Lei Geral de Proteção de Dados Pessoais",
+     "texto": "Lei nº 13.709/2018, Lei Geral de Proteção de Dados Pessoais: princípios, bases legais, direitos dos titulares, agentes de tratamento, encarregado, compartilhamento, registro de operações, incidentes e responsabilização."
+    },
+    {
+     "id": "dados-governanca.7",
+     "nome": "Privacidade desde a concepção e por padrão",
+     "texto": "Privacidade desde a concepção e por padrão; necessidade, adequação e minimização; anonimização, pseudonimização, mascaramento e tokenização; proteção em análises, modelos e ambientes de teste."
+    },
+    {
+     "id": "dados-governanca.8",
+     "nome": "Confidencialidade, integridade, disponibilidade, autenticidade e não repúdio",
+     "texto": "Confidencialidade, integridade, disponibilidade, autenticidade e não repúdio; classificação da informação; criptografia, gestão de chaves e segredos; cópias de segurança, continuidade e resposta a incidentes."
+    },
+    {
+     "id": "dados-governanca.9",
+     "nome": "Gestão de identidades e acessos",
+     "texto": "Gestão de identidades e acessos; RBAC, ABAC, privilégio mínimo e segregação de funções; segurança de APIs, bancos, pipelines, nuvem, repositórios e cadeia de suprimentos; noções de Zero Trust e ISO/IEC 27001 e 27002."
+    },
+    {
+     "id": "dados-governanca.10",
+     "nome": "Ética e IA responsável",
+     "texto": "Ética e IA responsável: justiça, equidade, não discriminação, transparência, explicabilidade, robustez, supervisão humana e prestação de contas; avaliação de impacto algorítmico, limites da automação e gestão de riscos durante o ciclo de vida."
+    }
+   ]
+  },
+  {
+   "id": "dados-decisao",
+   "nome": "Inteligência de decisão, setor público e contexto institucional",
+   "perfis": [
+    3
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "dados-decisao.1",
+     "nome": "Definição, estruturação e decomposição de problemas",
+     "texto": "Definição, estruturação e decomposição de problemas; tradução de necessidades de negócio em perguntas analíticas; hipóteses, premissas, restrições e incertezas."
+    },
+    {
+     "id": "dados-decisao.2",
+     "nome": "Análise de cenários, sensibilidade e alternativas",
+     "texto": "Análise de cenários, sensibilidade e alternativas; análise multicritério; pesquisa operacional, otimização, simulação e análises preditiva e prescritiva; decisão sob risco e incerteza."
+    },
+    {
+     "id": "dados-decisao.3",
+     "nome": "Avaliação de impacto, priorização de casos de uso, critérios de sucesso e recomendações baseadas em evidências",
+     "texto": "Avaliação de impacto, priorização de casos de uso, critérios de sucesso e recomendações baseadas em evidências; documentação das decisões e de suas justificativas."
+    },
+    {
+     "id": "dados-decisao.4",
+     "nome": "Princípios da administração pública",
+     "texto": "Princípios da administração pública; transparência, prestação de contas, controle, governo digital, gestão de riscos, planejamento, gestão por resultados e geração de valor público."
+    },
+    {
+     "id": "dados-decisao.5",
+     "nome": "Formulação, implementação, monitoramento e avaliação de políticas públicas",
+     "texto": "Formulação, implementação, monitoramento e avaliação de políticas públicas; uso de evidências e indicadores de eficácia, eficiência e efetividade."
+    },
+    {
+     "id": "dados-decisao.6",
+     "nome": "Aplicações de dados e IA em supervisão, regulação, fiscalização, riscos, estabilidade financeira, políticas públicas e processos institucionais",
+     "texto": "Aplicações de dados e IA em supervisão, regulação, fiscalização, riscos, estabilidade financeira, políticas públicas e processos institucionais; cultura orientada a dados, colaboração multidisciplinar e gestão da mudança."
+    },
+    {
+     "id": "dados-decisao.7",
+     "nome": "Métodos, Técnicas e Ferramentas de Gestão de Projetos e Gerenciamento de Processos",
+     "texto": "Métodos, Técnicas e Ferramentas de Gestão de Projetos e Gerenciamento de Processos; Planejamento Estratégico e Monitoramento de Indicadores."
+    }
+   ]
+  },
+  {
+   "id": "ciber-riscos",
+   "nome": "Gestão de ameaças, vulnerabilidades e riscos cibernéticos",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-riscos.1",
+     "nome": "Gestão de Ameaças e Vulnerabilidades (GAV)",
+     "texto": "1.1. Gestão de Ameaças e Vulnerabilidades (GAV)."
+    },
+    {
+     "id": "ciber-riscos.2",
+     "nome": "Identificação, classificação e priorização de ameaças e vulnerabilidades",
+     "texto": "1.2. Identificação, classificação e priorização de ameaças e vulnerabilidades."
+    },
+    {
+     "id": "ciber-riscos.3",
+     "nome": "Avaliação e tratamento de riscos cibernéticos",
+     "texto": "1.3. Avaliação e tratamento de riscos cibernéticos."
+    },
+    {
+     "id": "ciber-riscos.4",
+     "nome": "Análise de impactos e riscos residuais",
+     "texto": "1.4. Análise de impactos e riscos residuais."
+    },
+    {
+     "id": "ciber-riscos.5",
+     "nome": "Elaboração de planos de tratamento de riscos",
+     "texto": "1.5. Elaboração de planos de tratamento de riscos."
+    },
+    {
+     "id": "ciber-riscos.6",
+     "nome": "Definição e acompanhamento de indicadores de risco",
+     "texto": "1.6. Definição e acompanhamento de indicadores de risco."
+    },
+    {
+     "id": "ciber-riscos.7",
+     "nome": "Priorização de medidas de segurança com base nos riscos institucionais",
+     "texto": "1.7. Priorização de medidas de segurança com base nos riscos institucionais."
+    },
+    {
+     "id": "ciber-riscos.8",
+     "nome": "Redução da superfície de ataque",
+     "texto": "1.8. Redução da superfície de ataque."
+    }
+   ]
+  },
+  {
+   "id": "ciber-defesa",
+   "nome": "Defesa cibernética, inteligência de ameaças e resposta a incidentes",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-defesa.1",
+     "nome": "Red Team, Blue Team e Purple Team",
+     "texto": "2.1. Red Team, Blue Team e Purple Team."
+    },
+    {
+     "id": "ciber-defesa.2",
+     "nome": "Simulação controlada de ataques e validação de controles de segurança",
+     "texto": "2.2. Simulação controlada de ataques e validação de controles de segurança."
+    },
+    {
+     "id": "ciber-defesa.3",
+     "nome": "Técnicas, táticas e procedimentos de atacantes",
+     "texto": "2.3. Técnicas, táticas e procedimentos de atacantes."
+    },
+    {
+     "id": "ciber-defesa.4",
+     "nome": "Inteligência de Ameaças Cibernéticas (Cyber Threat Intelligence — CTI)",
+     "texto": "2.4. Inteligência de Ameaças Cibernéticas (Cyber Threat Intelligence — CTI)."
+    },
+    {
+     "id": "ciber-defesa.5",
+     "nome": "Indicadores de comprometimento (Indicators of Compromise — IoCs)",
+     "texto": "2.5. Indicadores de comprometimento (Indicators of Compromise — IoCs)."
+    },
+    {
+     "id": "ciber-defesa.6",
+     "nome": "Referencial MITRE ATT&CK",
+     "texto": "2.6. Referencial MITRE ATT&CK."
+    },
+    {
+     "id": "ciber-defesa.7",
+     "nome": "Centro de Operações de Segurança (SOC)",
+     "texto": "2.7. Centro de Operações de Segurança (SOC): arquitetura, funcionamento e processos."
+    },
+    {
+     "id": "ciber-defesa.8",
+     "nome": "Soluções de segurança SIEM, SOAR, EDR, XDR e NDR",
+     "texto": "2.8. Soluções de segurança SIEM, SOAR, EDR, XDR e NDR."
+    },
+    {
+     "id": "ciber-defesa.9",
+     "nome": "Identificação, classificação, investigação e análise de incidentes cibernéticos",
+     "texto": "2.9. Identificação, classificação, investigação e análise de incidentes cibernéticos."
+    },
+    {
+     "id": "ciber-defesa.10",
+     "nome": "Contenção, erradicação, recuperação e prevenção de recorrência de incidentes",
+     "texto": "2.10. Contenção, erradicação, recuperação e prevenção de recorrência de incidentes."
+    },
+    {
+     "id": "ciber-defesa.11",
+     "nome": "Detecção de ameaças e melhoria contínua dos mecanismos de defesa",
+     "texto": "2.11. Detecção de ameaças e melhoria contínua dos mecanismos de defesa."
+    }
+   ]
+  },
+  {
+   "id": "ciber-aplicacoes",
+   "nome": "Segurança de aplicações, desenvolvimento seguro e inteligência artificial",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-aplicacoes.1",
+     "nome": "Práticas de desenvolvimento seguro e DevSecOps",
+     "texto": "3.1. Práticas de desenvolvimento seguro e DevSecOps."
+    },
+    {
+     "id": "ciber-aplicacoes.2",
+     "nome": "Análise estática de código-fonte (Static Application Security Testing — SAST)",
+     "texto": "3.2. Análise estática de código-fonte (Static Application Security Testing — SAST)."
+    },
+    {
+     "id": "ciber-aplicacoes.3",
+     "nome": "Identificação, análise e correção de vulnerabilidades em aplicações",
+     "texto": "3.3. Identificação, análise e correção de vulnerabilidades em aplicações."
+    },
+    {
+     "id": "ciber-aplicacoes.4",
+     "nome": "Ferramentas de análise de código, incluindo SonarQube, GitHub Enterprise e CodeQL",
+     "texto": "3.4. Ferramentas de análise de código, incluindo SonarQube, GitHub Enterprise e CodeQL."
+    },
+    {
+     "id": "ciber-aplicacoes.5",
+     "nome": "Integração de controles de segurança ao ciclo de desenvolvimento de software",
+     "texto": "3.5. Integração de controles de segurança ao ciclo de desenvolvimento de software."
+    },
+    {
+     "id": "ciber-aplicacoes.6",
+     "nome": "Riscos de segurança associados à inteligência artificial e à IA generativa",
+     "texto": "3.6. Riscos de segurança associados à inteligência artificial e à IA generativa."
+    },
+    {
+     "id": "ciber-aplicacoes.7",
+     "nome": "Proteção de dados e informações institucionais no uso de soluções de inteligência artificial",
+     "texto": "3.7. Proteção de dados e informações institucionais no uso de soluções de inteligência artificial."
+    },
+    {
+     "id": "ciber-aplicacoes.8",
+     "nome": "Ameaças específicas a sistemas de inteligência artificial",
+     "texto": "3.8. Ameaças específicas a sistemas de inteligência artificial."
+    },
+    {
+     "id": "ciber-aplicacoes.9",
+     "nome": "Governança e implementação de controles de segurança para soluções de inteligência artificial",
+     "texto": "3.9. Governança e implementação de controles de segurança para soluções de inteligência artificial."
+    }
+   ]
+  },
+  {
+   "id": "ciber-nuvem",
+   "nome": "Segurança de nuvem, contêineres e ambientes de orquestração",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-nuvem.1",
+     "nome": "Segurança de ambientes de nuvem pública, privada, híbrida e multicloud",
+     "texto": "4.1. Segurança de ambientes de nuvem pública, privada, híbrida e multicloud."
+    },
+    {
+     "id": "ciber-nuvem.2",
+     "nome": "Gestão de identidades e acessos em ambientes de nuvem, incluindo Microsoft Entra ID",
+     "texto": "4.2. Gestão de identidades e acessos em ambientes de nuvem, incluindo Microsoft Entra ID."
+    },
+    {
+     "id": "ciber-nuvem.3",
+     "nome": "Configuração segura de serviços e recursos em nuvem",
+     "texto": "4.3. Configuração segura de serviços e recursos em nuvem."
+    },
+    {
+     "id": "ciber-nuvem.4",
+     "nome": "Proteção de cargas de trabalho e dados em ambientes de nuvem",
+     "texto": "4.4. Proteção de cargas de trabalho e dados em ambientes de nuvem."
+    },
+    {
+     "id": "ciber-nuvem.5",
+     "nome": "Responsabilidades de segurança dos provedores e dos contratantes de serviços de nuvem",
+     "texto": "4.5. Responsabilidades de segurança dos provedores e dos contratantes de serviços de nuvem."
+    },
+    {
+     "id": "ciber-nuvem.6",
+     "nome": "Segurança de contêineres e Kubernetes, incluindo Red Hat OpenShift",
+     "texto": "4.6. Segurança de contêineres e Kubernetes, incluindo Red Hat OpenShift."
+    },
+    {
+     "id": "ciber-nuvem.7",
+     "nome": "Segurança de imagens e registros de contêineres",
+     "texto": "4.7. Segurança de imagens e registros de contêineres."
+    },
+    {
+     "id": "ciber-nuvem.8",
+     "nome": "Gestão de vulnerabilidades e segredos em ambientes de contêineres",
+     "texto": "4.8. Gestão de vulnerabilidades e segredos em ambientes de contêineres."
+    },
+    {
+     "id": "ciber-nuvem.9",
+     "nome": "Isolamento de cargas de trabalho e aplicação de políticas de rede",
+     "texto": "4.9. Isolamento de cargas de trabalho e aplicação de políticas de rede."
+    },
+    {
+     "id": "ciber-nuvem.10",
+     "nome": "Segurança de pipelines de integração e entrega contínuas (CI/CD)",
+     "texto": "4.10. Segurança de pipelines de integração e entrega contínuas (CI/CD)."
+    },
+    {
+     "id": "ciber-nuvem.11",
+     "nome": "Monitoramento, detecção de ameaças e proteção em tempo de execução",
+     "texto": "4.11. Monitoramento, detecção de ameaças e proteção em tempo de execução."
+    }
+   ]
+  },
+  {
+   "id": "ciber-redes",
+   "nome": "Segurança de redes, identidades e sistemas operacionais",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-redes.1",
+     "nome": "Arquitetura e segmentação de redes",
+     "texto": "5.1. Arquitetura e segmentação de redes."
+    },
+    {
+     "id": "ciber-redes.2",
+     "nome": "Firewalls, proxies web e mecanismos de controle de acesso à rede",
+     "texto": "5.2. Firewalls, proxies web e mecanismos de controle de acesso à rede."
+    },
+    {
+     "id": "ciber-redes.3",
+     "nome": "Monitoramento de tráfego, detecção de ameaças e proteção de ambientes críticos",
+     "texto": "5.3. Monitoramento de tráfego, detecção de ameaças e proteção de ambientes críticos."
+    },
+    {
+     "id": "ciber-redes.4",
+     "nome": "Segurança de identidades, credenciais e mecanismos de autenticação",
+     "texto": "5.4. Segurança de identidades, credenciais e mecanismos de autenticação."
+    },
+    {
+     "id": "ciber-redes.5",
+     "nome": "Gestão de privilégios e acessos",
+     "texto": "5.5. Gestão de privilégios e acessos."
+    },
+    {
+     "id": "ciber-redes.6",
+     "nome": "Segurança do Active Directory, incluindo hardening de controladores de domínio, políticas de segurança e detecção e mitigação de ataques",
+     "texto": "5.6. Segurança do Active Directory, incluindo hardening de controladores de domínio, políticas de segurança e detecção e mitigação de ataques."
+    },
+    {
+     "id": "ciber-redes.7",
+     "nome": "Princípios de Zero Trust, verificação contínua de identidades e controle de acesso contextual",
+     "texto": "5.7. Princípios de Zero Trust, verificação contínua de identidades e controle de acesso contextual."
+    },
+    {
+     "id": "ciber-redes.8",
+     "nome": "Segurança de servidores Windows e Red Hat Enterprise Linux",
+     "texto": "5.8. Segurança de servidores Windows e Red Hat Enterprise Linux."
+    },
+    {
+     "id": "ciber-redes.9",
+     "nome": "Segurança de estações de trabalho Windows 11",
+     "texto": "5.9. Segurança de estações de trabalho Windows 11."
+    },
+    {
+     "id": "ciber-redes.10",
+     "nome": "Hardening de sistemas operacionais e configuração segura de serviços",
+     "texto": "5.10. Hardening de sistemas operacionais e configuração segura de serviços."
+    },
+    {
+     "id": "ciber-redes.11",
+     "nome": "Gestão de atualizações e correções de segurança",
+     "texto": "5.11. Gestão de atualizações e correções de segurança."
+    },
+    {
+     "id": "ciber-redes.12",
+     "nome": "Auditoria, monitoramento e controle de acessos e privilégios",
+     "texto": "5.12. Auditoria, monitoramento e controle de acessos e privilégios."
+    },
+    {
+     "id": "ciber-redes.13",
+     "nome": "Proteção de endpoints, credenciais e dados",
+     "texto": "5.13. Proteção de endpoints, credenciais e dados."
+    }
+   ]
+  },
+  {
+   "id": "ciber-criptografia",
+   "nome": "Criptografia, proteção de chaves e gestão de acessos privilegiados",
+   "perfis": [
+    4
+   ],
+   "questoes": 8,
+   "assuntos": [
+    {
+     "id": "ciber-criptografia.1",
+     "nome": "Fundamentos da criptografia pós-quântica",
+     "texto": "6.1. Fundamentos da criptografia pós-quântica."
+    },
+    {
+     "id": "ciber-criptografia.2",
+     "nome": "Impactos da computação quântica sobre os mecanismos criptográficos atuais",
+     "texto": "6.2. Impactos da computação quântica sobre os mecanismos criptográficos atuais."
+    },
+    {
+     "id": "ciber-criptografia.3",
+     "nome": "Algoritmos e padrões de criptografia pós-quântica",
+     "texto": "6.3. Algoritmos e padrões de criptografia pós-quântica."
+    },
+    {
+     "id": "ciber-criptografia.4",
+     "nome": "Avaliação de riscos e planejamento da migração para soluções resistentes a ataques quânticos",
+     "texto": "6.4. Avaliação de riscos e planejamento da migração para soluções resistentes a ataques quânticos."
+    },
+    {
+     "id": "ciber-criptografia.5",
+     "nome": "Arquitetura e funcionamento de módulos de segurança criptográfica HSM (Hardware Security Module)",
+     "texto": "6.5. Arquitetura e funcionamento de módulos de segurança criptográfica HSM (Hardware Security Module)."
+    },
+    {
+     "id": "ciber-criptografia.6",
+     "nome": "Geração, armazenamento, proteção e ciclo de vida de chaves criptográficas",
+     "texto": "6.6. Geração, armazenamento, proteção e ciclo de vida de chaves criptográficas."
+    },
+    {
+     "id": "ciber-criptografia.7",
+     "nome": "Integração de HSMs com aplicações e serviços",
+     "texto": "6.7. Integração de HSMs com aplicações e serviços."
+    },
+    {
+     "id": "ciber-criptografia.8",
+     "nome": "Gestão de acessos privilegiados (PAM)",
+     "texto": "6.8. Gestão de acessos privilegiados (PAM)."
+    },
+    {
+     "id": "ciber-criptografia.9",
+     "nome": "Cofres de senhas e gestão de credenciais privilegiadas",
+     "texto": "6.9. Cofres de senhas e gestão de credenciais privilegiadas."
+    },
+    {
+     "id": "ciber-criptografia.10",
+     "nome": "Autenticação multifator (MFA) e aplicação do princípio do menor privilégio",
+     "texto": "6.10. Autenticação multifator (MFA) e aplicação do princípio do menor privilégio."
+    },
+    {
+     "id": "ciber-criptografia.11",
+     "nome": "Controle e monitoramento de sessões privilegiadas",
+     "texto": "6.11. Controle e monitoramento de sessões privilegiadas."
+    }
+   ]
+  },
+  {
+   "id": "ciber-arquitetura",
+   "nome": "Arquitetura, planejamento e avaliação de controles de segurança",
+   "perfis": [
+    4
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "ciber-arquitetura.1",
+     "nome": "Definição e integração de controles preventivos, detectivos e responsivos",
+     "texto": "7.1. Definição e integração de controles preventivos, detectivos e responsivos."
+    },
+    {
+     "id": "ciber-arquitetura.2",
+     "nome": "Arquitetura de segurança cibernética",
+     "texto": "7.2. Arquitetura de segurança cibernética."
+    },
+    {
+     "id": "ciber-arquitetura.3",
+     "nome": "Alinhamento dos controles aos riscos institucionais",
+     "texto": "7.3. Alinhamento dos controles aos riscos institucionais."
+    },
+    {
+     "id": "ciber-arquitetura.4",
+     "nome": "Avaliação da efetividade dos controles de segurança",
+     "texto": "7.4. Avaliação da efetividade dos controles de segurança."
+    },
+    {
+     "id": "ciber-arquitetura.5",
+     "nome": "Priorização de investimentos em segurança cibernética",
+     "texto": "7.5. Priorização de investimentos em segurança cibernética."
+    },
+    {
+     "id": "ciber-arquitetura.6",
+     "nome": "Definição e acompanhamento de indicadores de segurança",
+     "texto": "7.6. Definição e acompanhamento de indicadores de segurança."
+    },
+    {
+     "id": "ciber-arquitetura.7",
+     "nome": "Planejamento de ações de melhoria",
+     "texto": "7.7. Planejamento de ações de melhoria."
+    },
+    {
+     "id": "ciber-arquitetura.8",
+     "nome": "Análise de requisitos operacionais e seleção de soluções tecnológicas",
+     "texto": "7.8. Análise de requisitos operacionais e seleção de soluções tecnológicas."
+    },
+    {
+     "id": "ciber-arquitetura.9",
+     "nome": "Gestão da continuidade de negócios e da resiliência cibernética",
+     "texto": "7.9. Gestão da continuidade de negócios e da resiliência cibernética."
+    },
+    {
+     "id": "ciber-arquitetura.10",
+     "nome": "Análise de impacto nos negócios (BIA) e objetivos de recuperação (RTO e RPO)",
+     "texto": "7.10. Análise de impacto nos negócios (BIA) e objetivos de recuperação (RTO e RPO)."
+    },
+    {
+     "id": "ciber-arquitetura.11",
+     "nome": "Planos de continuidade de negócios e de recuperação de desastres",
+     "texto": "7.11. Planos de continuidade de negócios e de recuperação de desastres."
+    },
+    {
+     "id": "ciber-arquitetura.12",
+     "nome": "Estratégias de backup, restauração de dados e testes de recuperação de ambientes computacionais",
+     "texto": "7.12. Estratégias de backup, restauração de dados e testes de recuperação de ambientes computacionais."
+    }
+   ]
+  },
+  {
+   "id": "ciber-governanca",
+   "nome": "Governança, normas e maturidade em privacidade e segurança da informação",
+   "perfis": [
+    4
+   ],
+   "questoes": 6,
+   "assuntos": [
+    {
+     "id": "ciber-governanca.1",
+     "nome": "Programa de Privacidade e Segurança da Informação (PPSI) do Ministério da Gestão e da Inovação em Serviços Públicos (MGI)",
+     "texto": "8.1. Programa de Privacidade e Segurança da Informação (PPSI) do Ministério da Gestão e da Inovação em Serviços Públicos (MGI)."
+    },
+    {
+     "id": "ciber-governanca.2",
+     "nome": "Objetivos, estrutura e diretrizes do PPSI",
+     "texto": "8.2. Objetivos, estrutura e diretrizes do PPSI."
+    },
+    {
+     "id": "ciber-governanca.3",
+     "nome": "Instrumentos de avaliação de maturidade em privacidade e segurança da informação",
+     "texto": "8.3. Instrumentos de avaliação de maturidade em privacidade e segurança da informação."
+    },
+    {
+     "id": "ciber-governanca.4",
+     "nome": "Identificação de lacunas e planejamento de melhorias",
+     "texto": "8.4. Identificação de lacunas e planejamento de melhorias."
+    },
+    {
+     "id": "ciber-governanca.5",
+     "nome": "Normas e diretrizes federais aplicáveis à segurança da informação e à segurança cibernética",
+     "texto": "8.5. Normas e diretrizes federais aplicáveis à segurança da informação e à segurança cibernética."
+    },
+    {
+     "id": "ciber-governanca.6",
+     "nome": "Governança e acompanhamento das iniciativas de segurança da informação",
+     "texto": "8.6. Governança e acompanhamento das iniciativas de segurança da informação."
+    },
+    {
+     "id": "ciber-governanca.7",
+     "nome": "Avaliação da evolução da capacidade institucional de prevenção, detecção, resposta e recuperação diante de incidentes cibernéticos",
+     "texto": "8.7. Avaliação da evolução da capacidade institucional de prevenção, detecção, resposta e recuperação diante de incidentes cibernéticos."
+    }
+   ]
+  }
+ ]
+}

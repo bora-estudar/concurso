@@ -1,0 +1,192 @@
+// Regras do estudo, sem tela, rede ou armazenamento.
+// Nada aqui é guardado: Elo e revisões são recalculados a partir do histórico de respostas.
+
+export const ELO = { inicial: 1000, k: 32 };
+export const REVISAO = { intervalo: 2, facilidade: 2.5, acerto: 0.05, erro: -0.1, min: 1.3, max: 3 };
+const DIA = 864e5;
+
+export const disciplinaDe = (assunto) => assunto.split('.')[0];
+const chave = (a, b) => a + '|' + b;
+
+// ---------- Elo e repetição espaçada ----------
+
+export const esperado = (a, b) => 1 / (1 + 10 ** ((b - a) / 400));
+
+export const novoEstado = () => ({ pessoas: new Map(), questoes: new Map(), revisoes: new Map() });
+
+export const eloPessoa = (e, u, d) => e.pessoas.get(chave(u, d))?.elo ?? ELO.inicial;
+export const eloQuestao = (e, id) => e.questoes.get(id) ?? ELO.inicial;
+export const revisaoDe = (e, u, id) => e.revisoes.get(chave(u, id));
+
+// Aplica uma resposta {u, q, r, em} ao estado. Devolve o que mudou, ou null se ela não conta.
+export function aplicar(estado, questoes, { u, q: id, r, em }) {
+  const q = questoes.get(id);
+  const t = Date.parse(em);
+  if (!q?.gabarito || !t) return null;
+  const certa = r === q.gabarito;
+  const d = disciplinaDe(q.assuntos[0]);
+  const antes = eloPessoa(estado, u, d);
+  const rev = revisaoDe(estado, u, id);
+
+  // Só a primeira resposta de cada pessoa mexe no Elo: rever o que já se viu não prova força nova.
+  const p = estado.pessoas.get(chave(u, d)) ?? { elo: ELO.inicial, respostas: 0, certas: 0 };
+  if (!rev) {
+    const eq = eloQuestao(estado, id);
+    const delta = ELO.k * ((certa ? 1 : 0) - esperado(p.elo, eq));
+    p.elo += delta;
+    estado.questoes.set(id, eq - delta);
+  }
+  p.respostas++;
+  if (certa) p.certas++;
+  estado.pessoas.set(chave(u, d), p);
+
+  let { intervalo, facilidade, vence } = rev ?? { ...REVISAO, vence: 0 };
+  if (!certa) {
+    intervalo = REVISAO.intervalo;
+    facilidade = Math.max(REVISAO.min, facilidade + REVISAO.erro);
+    vence = t + intervalo * DIA;
+  } else if (t >= vence) {
+    // Acertar antes do vencimento não estica o prazo.
+    intervalo *= facilidade;
+    facilidade = Math.min(REVISAO.max, facilidade + REVISAO.acerto);
+    vence = t + intervalo * DIA;
+  }
+  estado.revisoes.set(chave(u, id), { intervalo, facilidade, vence, certa });
+  return { certa, antes, depois: p.elo, vence };
+}
+
+export function calcular(questoes, respostas) {
+  const estado = novoEstado();
+  const ordem = [...respostas].sort((a, b) => (a.em < b.em ? -1 : a.em > b.em ? 1 : a.u < b.u ? -1 : 1));
+  for (const r of ordem) aplicar(estado, questoes, r);
+  return estado;
+}
+
+// ---------- Escolha da próxima questão ----------
+
+export function filtrar(questoes, edital, { perfil, disciplina, assunto, banca } = {}) {
+  const doPerfil = new Set(edital.disciplinas.filter((d) => !perfil || d.perfis.includes(+perfil)).map((d) => d.id));
+  return [...questoes.values()].filter((q) =>
+    q.gabarito
+    && (!banca || q.banca === banca)
+    && q.assuntos.some((a) => {
+      const d = disciplinaDe(a);
+      return doPerfil.has(d) && (!disciplina || d === disciplina) && (!assunto || a === assunto);
+    }));
+}
+
+// 'recomendadas': revisões vencidas (a mais atrasada antes) e depois as novas de Elo mais próximo do seu.
+// 'erradas': última resposta errada. 'todas': ao acaso.
+export function fila(lista, estado, u, modo = 'recomendadas', agora = Date.now(), sorteio = Math.random) {
+  const itens = lista.map((q) => ({ q, rev: revisaoDe(estado, u, q.id), s: sorteio() }));
+  if (modo === 'todas') return itens.sort((a, b) => a.s - b.s).map((i) => i.q);
+  if (modo === 'erradas') return itens.filter((i) => i.rev && !i.rev.certa).sort((a, b) => a.rev.vence - b.rev.vence).map((i) => i.q);
+  const vencidas = itens.filter((i) => i.rev && i.rev.vence <= agora).sort((a, b) => a.rev.vence - b.rev.vence);
+  const novas = itens.filter((i) => !i.rev);
+  for (const i of novas) i.dist = Math.abs(eloQuestao(estado, i.q.id) - eloPessoa(estado, u, disciplinaDe(i.q.assuntos[0])));
+  novas.sort((a, b) => a.dist - b.dist || a.s - b.s);
+  return [...vencidas, ...novas].map((i) => i.q);
+}
+
+// ---------- Questões: formato, duplicatas e importação ----------
+
+const TEXTOS = ['banca', 'prova', 'fonte', 'texto_apoio', 'enunciado', 'comentario', 'incluida_por', 'assunto_original'];
+
+// Devolve a lista de problemas (vazia se a questão está boa).
+export function validar(q, edital) {
+  if (!q || typeof q !== 'object' || Array.isArray(q)) return ['não é uma questão'];
+  const erros = [];
+  const ids = new Set(edital.disciplinas.flatMap((d) => [d.id, ...d.assuntos.map((a) => a.id)]));
+  if (typeof q.id !== 'string' || !/^[0-9a-f]{10}$/.test(q.id)) erros.push('id inválido');
+  if (!Array.isArray(q.assuntos) || !q.assuntos.length || !q.assuntos.every((a) => ids.has(a))) erros.push('assunto fora do edital');
+  for (const c of TEXTOS) if (q[c] !== undefined && typeof q[c] !== 'string') erros.push(c + ' deveria ser texto');
+  if (typeof q.enunciado !== 'string' || !q.enunciado.trim()) erros.push('sem enunciado');
+  if (q.ano != null && !Number.isInteger(q.ano)) erros.push('ano inválido');
+  const alts = q.alternativas && typeof q.alternativas === 'object' ? Object.entries(q.alternativas) : [];
+  if (alts.length < 2 || alts.length > 5 || !alts.every(([k, v]) => /^[A-E]$/.test(k) && typeof v === 'string' && v.trim())) {
+    erros.push('precisa de 2 a 5 alternativas preenchidas');
+  }
+  if (q.gabarito !== null && !alts.some(([k]) => k === q.gabarito)) erros.push('gabarito não é uma das alternativas');
+  return erros;
+}
+
+export const normalizar = (s) => String(s ?? '').normalize('NFKD').replace(/<[^>]*>|[^\p{L}\p{N}]/gu, '').toLowerCase();
+
+// Duas questões com o mesmo conteúdo têm a mesma impressão, ainda que mudem acentos, espaços ou formatação.
+export const impressao = (q) =>
+  [q.texto_apoio, q.enunciado, ...Object.values(q.alternativas ?? {}).map(normalizar).sort()].map(normalizar).join('|');
+
+export const novoId = () => [...crypto.getRandomValues(new Uint8Array(5))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+// CSV com aspas e quebras de linha dentro das células; separador ; , ou tabulação.
+export function lerCSV(texto) {
+  texto = texto.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const cab = texto.slice(0, (texto + '\n').indexOf('\n'));
+  const sep = [';', '\t', ','].sort((a, b) => cab.split(b).length - cab.split(a).length)[0];
+  const linhas = [];
+  let linha = [], cel = '', aspas = false, n = 1, inicio = 1;
+  const fecha = () => { linha.push(cel); if (linha.some((c) => c.trim())) linhas.push({ n: inicio, linha }); linha = []; cel = ''; };
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (c === '\n') n++;
+    if (aspas) {
+      if (c !== '"') cel += c;
+      else if (texto[i + 1] === '"') { cel += '"'; i++; } else aspas = false;
+    } else if (c === '"' && !cel.trim()) { aspas = true; cel = ''; }
+    else if (c === sep) { linha.push(cel); cel = ''; }
+    else if (c === '\n') { fecha(); inicio = n; }
+    else cel += c;
+  }
+  fecha();
+  if (aspas) throw new Error('Há aspas abertas e não fechadas no arquivo.');
+  return linhas;
+}
+
+const APELIDOS = { linguaportuguesa: 'portugues', linguainglesa: 'ingles', raciociniologico: 'rlm', raciociniologicomatematico: 'rlm', matematica: 'rlm', macroeconomia: 'macro', microeconomia: 'micro' };
+
+function acharAssunto(edital, disciplina, assunto) {
+  const nd = normalizar(disciplina), na = normalizar(assunto);
+  const porId = edital.disciplinas.flatMap((d) => [d, ...d.assuntos]).find((x) => x.id === assunto.trim().toLowerCase());
+  if (porId) return { id: porId.id };
+  const d = edital.disciplinas.find((x) => normalizar(x.id) === nd || normalizar(x.nome) === nd || x.id === APELIDOS[nd]);
+  if (!d) return null;
+  const a = na && d.assuntos.find((x) => x.id === `${d.id}.${assunto.trim()}` || normalizar(x.nome) === na || normalizar(x.nome.split(': ').pop()) === na);
+  return a ? { id: a.id } : { id: d.id, original: assunto.trim() };
+}
+
+// Converte o CSV em questões. `conhecidas` são as impressões das que já existem.
+export function importarCSV(texto, edital, conhecidas, autor) {
+  const [cab, ...linhas] = lerCSV(texto);
+  if (!cab) throw new Error('Arquivo vazio.');
+  const col = new Map(cab.linha.map((c, i) => [normalizar(c), i]));
+  const faltam = ['disciplina', 'enunciado', 'gabarito'].filter((c) => !col.has(c));
+  if (faltam.length) throw new Error('Faltam as colunas: ' + faltam.join(', '));
+  const vistas = new Set(conhecidas);
+  const boas = [], recusadas = [];
+  for (const { n, linha } of linhas) {
+    const v = (c) => (linha[col.get(normalizar(c))] ?? '').trim();
+    const recusar = (motivo) => recusadas.push({ linha: n, motivo, trecho: v('enunciado').slice(0, 80) });
+    const achado = acharAssunto(edital, v('disciplina'), v('assunto'));
+    if (!achado) { recusar(`disciplina "${v('disciplina')}" não está no edital`); continue; }
+    let alternativas = Object.fromEntries(['A', 'B', 'C', 'D', 'E'].map((l) => [l, v(l)]).filter(([, t]) => t));
+    let g = normalizar(v('gabarito')).toUpperCase();
+    if (!Object.keys(alternativas).length && /^(C|E|CERTO|ERRADO)$/.test(g)) { alternativas = { C: 'Certo', E: 'Errado' }; g = g[0]; }
+    if (v('ano') && !/^\d{4}$/.test(v('ano'))) { recusar(`ano "${v('ano')}" inválido`); continue; }
+    const q = {
+      id: novoId(), assuntos: [achado.id],
+      ...(achado.original && { assunto_original: achado.original }),
+      banca: v('banca'), ano: v('ano') ? +v('ano') : null, prova: v('prova'), fonte: v('fonte'),
+      texto_apoio: v('texto_apoio'), enunciado: v('enunciado'), alternativas,
+      gabarito: /^(|ANULADA|X)$/.test(g) ? null : g,
+      gabarito_oficial: /^(s|sim|1|true|x)$/i.test(v('gabarito_oficial')),
+      comentario: v('comentario'), incluida_por: autor,
+    };
+    const erros = validar(q, edital);
+    if (erros.length) { recusar(erros.join('; ')); continue; }
+    const imp = impressao(q);
+    if (vistas.has(imp)) { recusar('repetida'); continue; }
+    vistas.add(imp);
+    boas.push(q);
+  }
+  return { boas, recusadas };
+}
