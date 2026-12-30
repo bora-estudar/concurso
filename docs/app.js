@@ -382,41 +382,51 @@ function contribuir(q) {
 function zerarRespostas() {
   const caixa = el('div', { className: 'zerar', ariaLive: 'polite' });
   const botao = (nome, onclick, classe = 'botao leve') => el('button', { className: classe, type: 'button', onclick }, nome);
-  const mostrar = (paragrafos, ...botoes) => caixa.replaceChildren(el('div', { className: 'aviso' }, ...paragrafos.map((t) => el('p', {}, t)), el('div', { className: 'botoes' }, ...botoes)));
-  const fechar = () => caixa.replaceChildren(botao('Zerar minhas respostas', perguntar, 'link'));
+  // A caixa fica no fim da página e cresce para baixo: o foco e a rolagem vão junto, a não ser que a pessoa já esteja em outro campo.
+  const trocar = (novo) => {
+    const seguir = [document.body, ...caixa.querySelectorAll('*')].includes(document.activeElement);
+    caixa.replaceChildren(novo);
+    if (!seguir) return;
+    novo.focus({ preventScroll: true });
+    novo.scrollIntoView({ block: 'end' }); // os botões ficam à vista mesmo se o aviso for mais alto que a tela
+  };
+  const mostrar = (paragrafos, ...botoes) => trocar(el('div', { className: 'aviso', tabIndex: -1 }, ...paragrafos.map((t) => el('p', {}, t)), el('div', { className: 'botoes' }, ...botoes)));
+  const fechar = () => trocar(botao('Zerar minhas respostas', perguntar, 'link'));
   const quantas = (n) => (n === 1 ? '1 resposta' : `${n} respostas`);
 
   async function perguntar() {
+    const em = N.carimbo(); // o que for respondido daqui em diante, em qualquer aparelho, não é apagado
     mostrar(['Contando suas respostas…']);
     try { await recarregar(); } catch (e) {
       if (e.status === 401) return entrar('O acesso expirou. Nada foi apagado.');
-      return mostrar([`${e.message} Para zerar é preciso estar conectado. Nada foi apagado.`], botao('Fechar', fechar), botao('Tentar de novo', perguntar));
+      return mostrar([`${e.message} ${e.status === 0 ? 'Para zerar é preciso estar conectado. ' : ''}Nada foi apagado.`], botao('Fechar', fechar), botao('Tentar de novo', perguntar));
     }
-    const n = respostas.filter((r) => r.u === u).length;
+    const contadas = new Set(respostas.filter((r) => r.u === u).map(N.idDe)), n = contadas.size;
     if (!n) return mostrar(['Você não tem respostas para apagar.'], botao('Fechar', fechar));
     const desde = performance.now();
     mostrar([
       `Apagar ${n === 1 ? 'sua única resposta' : `suas ${n} respostas`}? Sua pontuação, suas revisões e sua contagem voltam ao início, em todos os seus aparelhos. Não dá para desfazer por aqui.`,
       'As questões e as respostas dos outros ficam como estão. A pontuação deles pode mudar um pouco, porque a das questões é recalculada sem as suas respostas.',
       ...(D.LOCAL ? [] : ['O histórico do repositório privado do grupo continua guardando as respostas antigas.']),
-    ], botao('Cancelar', fechar), botao(`Apagar ${quantas(n)}`, () => { if (performance.now() - desde > 600) apagar(n); }, 'botao'));
+    ], botao('Cancelar', fechar), botao(`Apagar ${quantas(n)}`, () => { if (performance.now() - desde > 600) apagar(em, contadas); }, 'botao'));
   }
 
-  async function apagar(n) {
-    const antigas = new Set(respostas.filter((r) => r.u === u));
+  async function apagar(em, contadas) {
+    const n = contadas.size, repetir = () => apagar(em, contadas);
     mostrar(['Apagando…']);
-    let limpou;
-    try { limpou = await D.zerar(u); } catch (e) {
+    let sobrou;
+    try { sobrou = await D.zerar(u, em, contadas); } catch (e) {
       if (e.status === 401) return entrar('O acesso expirou. Suas respostas não foram apagadas.');
-      return mostrar([`Não foi possível confirmar se as respostas foram apagadas. ${e.message} Tente de novo.`], botao('Fechar', fechar), botao('Tentar de novo', () => apagar(n)));
+      return mostrar([`Não foi possível confirmar se as respostas foram apagadas. ${e.message} Tente de novo.`], botao('Fechar', fechar), botao('Tentar de novo', repetir));
     }
-    respostas = respostas.filter((r) => !antigas.has(r));
+    respostas = respostas.filter((r) => D.vale(r) && !contadas.has(N.idDe(r)));
     estado = N.calcular(questoes, respostas);
     vistas = new Map();
+    carregadoEm = 0; // outro aparelho pode ter respondido no meio: a próxima tela relê
     enviarAgora(); // o que foi respondido durante a espera, e o aviso de falha, se havia
     redesenhar();
-    if (limpou) mostrar([`Pronto: ${quantas(n)} ${n === 1 ? 'apagada' : 'apagadas'}. Você recomeça do zero.`], botao('Fechar', fechar));
-    else mostrar(['Suas respostas já não contam, mas parte delas continua nos arquivos porque a conexão falhou no fim.'], botao('Fechar', fechar), botao('Terminar de apagar', () => apagar(n)));
+    if (!sobrou) mostrar([`Pronto: ${quantas(n)} ${n === 1 ? 'apagada' : 'apagadas'}. Você recomeça do zero.`], botao('Fechar', fechar));
+    else mostrar([`Suas respostas já não contam, mas parte delas continua nos arquivos: a limpeza não terminou. ${sobrou.message}`], botao('Fechar', fechar), botao('Terminar de apagar', repetir));
   }
 
   fechar();
@@ -571,6 +581,7 @@ function comoConseguir() {
       el('li', {}, 'Toque em "Generate token" e copie o código que aparece.'),
       el('li', {}, 'Volte aqui e cole. Se não abrir, espere quem cuida do grupo aprovar a chave e tente de novo.')),
     el('p', {}, 'A chave é como uma senha: não envie a ninguém.'),
+    el('p', { className: 'meta' }, 'Opcional: a ', el('a', { href: 'https://github.com/settings/security', target: '_blank', rel: 'noopener' }, 'verificação em duas etapas'), ' protege melhor a sua conta no GitHub.'),
     el('a', { className: 'link', href: '#estudar' }, 'Voltar'));
 }
 

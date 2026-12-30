@@ -100,10 +100,11 @@ export const VALIDADE = 180 * MINUTO, VALIDADE_GRUPO = 3 * MINUTO;
 export const desatualizada = (lidaEm, tela, agora = Date.now()) => agora - lidaEm >= (tela === 'grupo' ? VALIDADE_GRUPO : VALIDADE);
 
 // Junta listas de respostas sem repetir: a mesma pode estar no repositório, no aparelho e na memória.
+export const idDe = ({ u, q, em }) => `${u}|${em}|${q}`;
 export function unir(...listas) {
   const vistas = new Set();
   return listas.flat().filter((r) => {
-    const k = chave(r.u, r.em + '|' + r.q);
+    const k = idDe(r);
     return !vistas.has(k) && vistas.add(k);
   });
 }

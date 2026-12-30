@@ -13,7 +13,7 @@ Questões para o concurso de Auditor do Banco Central (FGV, prova em 11/04/2027)
 - **Repetição espaçada:** acertou, a questão volta em 5 dias, depois 13, 33…; errou, volta em 2. A revisão aparece desde o começo do dia em que vence.
 - **Pontuação (Elo):** cada pessoa tem uma por matéria e cada questão tem a sua. Todos começam em 1000. Só a primeira resposta a cada questão muda a pontuação.
 
-**Zerar minhas respostas**, no fim da aba Contribuir, apaga só as suas e faz você recomeçar do zero em todos os seus aparelhos. O histórico do repositório privado continua guardando as antigas. A pontuação dos outros pode mudar um pouco, porque a das questões é recalculada.
+**Zerar minhas respostas**, no fim da aba Contribuir, apaga só as suas e faz você recomeçar do zero em todos os seus aparelhos. O que você responder depois de tocar nele fica. O histórico do repositório privado continua guardando as antigas. A pontuação dos outros pode mudar um pouco, porque a das questões é recalculada.
 
 A aba **Grupo** compara os participantes. **Todos veem os números de todos.**
 

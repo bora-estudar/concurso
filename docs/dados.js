@@ -1,7 +1,7 @@
 // Leitura e gravação do repositório privado de dados pela API do GitHub.
 // Em localhost a mesma API é imitada por ferramentas/local.py sobre a pasta dados/.
 
-import { carimbo, instante } from './nucleo.js';
+import { idDe, instante } from './nucleo.js';
 
 export const REPO = 'bora-estudar/concurso-dados';
 export const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -99,14 +99,16 @@ const zerados = new Map();
 export const zeradoEm = (u) => zerados.get(u) ?? 0;
 export const vale = ({ u, em }) => (instante(em)?.t ?? 0) > zeradoEm(u);
 
+const lerLinha = (l) => { try { return JSON.parse(l) ?? {}; } catch { return {}; } };
+// Um {zerado} mais de 1 dia à frente vem de relógio errado ou de linha estragada: ignorado, para não anular o que ainda será respondido.
+const quandoZerou = ({ zerado }) => { const t = instante(zerado)?.t ?? 0; return t > Date.now() + 864e5 ? 0 : t; };
+
 // O autor vem da pasta, nunca de dentro do arquivo.
 function lerRespostas(texto, u) {
   return texto.split('\n').flatMap((l) => {
-    try {
-      const { q, r, em, zerado } = JSON.parse(l);
-      zerados.set(u, Math.max(zeradoEm(u), instante(zerado)?.t ?? 0));
-      return typeof q === 'string' && typeof r === 'string' && instante(em) ? [{ u, q, r, em }] : [];
-    } catch { return []; }
+    const lida = lerLinha(l), { q, r, em } = lida;
+    zerados.set(u, Math.max(zeradoEm(u), quandoZerou(lida)));
+    return typeof q === 'string' && typeof r === 'string' && instante(em) ? [{ u, q, r, em }] : [];
   });
 }
 
@@ -147,8 +149,9 @@ const emDe = (u, k) => k.slice(prefixo(u).length, k.lastIndexOf(':'));
 
 export const pendentes = (u) => chavesPendentes(u).map((k) => ({ u, ...JSON.parse(localStorage.getItem(k)) }));
 
+const chaveDaPendente = ({ u, q, em }) => prefixo(u) + em + ':' + q;
 export function registrar({ u, q, r, em }) {
-  localStorage.setItem(prefixo(u) + em + ':' + q, JSON.stringify({ q, r, em }));
+  localStorage.setItem(chaveDaPendente({ u, q, em }), JSON.stringify({ q, r, em }));
 }
 
 let envio = Promise.resolve();
@@ -166,21 +169,28 @@ export const enviar = (u) => (envio = envio.catch(() => {}).then(async () => {
   }
 }));
 
-// Apaga as respostas de u. A primeira gravação já zera tudo de uma vez; as outras só limpam os arquivos dos outros meses.
-// Devolve false se essa limpeza ficou pela metade: o que sobrou não conta, e repetir termina o serviço.
-export function zerar(u) {
-  const em = carimbo(), linha = JSON.stringify({ zerado: em }) + '\n', antigas = chavesPendentes(u);
+// Apaga as respostas de u dadas até `em` e as `contadas` (ids), que podem ter data posterior se o relógio de um aparelho estiver
+// adiantado. O que veio depois fica: por isso quem tenta de novo repete o mesmo `em`. A primeira gravação já anula tudo de uma
+// vez; as outras só limpam os arquivos dos outros meses. Devolve o erro que interrompeu essa limpeza, se houve: o que sobrou não
+// conta, e repetir termina o serviço.
+export function zerar(u, em, contadas) {
+  const linha = JSON.stringify({ zerado: em }) + '\n', corte = instante(em).t;
   const doMes = `progresso/${u}/${em.slice(0, 7)}.jsonl`, mensagem = `${u} zerou as próprias respostas`;
+  const fica = (l) => {
+    const r = lerLinha(l);
+    return quandoZerou(r) > corte || ((instante(r.em)?.t ?? 0) > corte && !contadas.has(idDe({ ...r, u })));
+  };
+  const limpar = (texto) => linha + texto.split('\n').filter(fica).map((l) => l + '\n').join('');
+  const temOQueTirar = (texto) => texto.split('\n').some((l) => l && !fica(l) && !quandoZerou(lerLinha(l)));
   const vez = envio.catch(() => {}).then(async () => { // na fila do envio: um envio em curso termina antes
-    await atualizar(doMes, () => linha, mensagem);
+    await atualizar(doMes, limpar, mensagem);
     lerRespostas(linha, u);
-    antigas.forEach((k) => localStorage.removeItem(k));
+    for (const r of pendentes(u)) if (!vale(r) || contadas.has(idDe(r))) localStorage.removeItem(chaveDaPendente(r));
     try {
       for (const caminho of [...arvore.keys()]) {
-        if (caminho !== doMes && caminho.match(RESPOSTAS)?.[1] === u) await atualizar(caminho, (t) => (lerRespostas(t, u).length ? linha : t), mensagem);
+        if (caminho !== doMes && caminho.match(RESPOSTAS)?.[1] === u) await atualizar(caminho, (t) => (temOQueTirar(t) ? limpar(t) : t), mensagem);
       }
-      return true;
-    } catch { return false; }
+    } catch (e) { return e; }
   });
   envio = vez;
   return vez;
